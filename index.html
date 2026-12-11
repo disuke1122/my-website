@@ -12,31 +12,68 @@
     }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
-      opacity: 0.4;
+      opacity: 0.55;
+    }
+    /* 1行コンパクト・スライダー共通スタイル */
+    input[type="range"].compact-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].compact-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #DCE3EA;
+      border: 1px solid #CBD5DF;
+    }
+    input[type="range"].compact-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #247B8C;
+      border: 2px solid #F7F9FA;
+      margin-top: -6px;
+      box-shadow: 0 0 0 2px rgba(36, 123, 140, 0.25);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].compact-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1D6675;
+    }
+    /* ゴールドスライダー（武器精錬用） */
+    input[type="range"].gold-slider::-webkit-slider-thumb {
+      background: #B88E3D;
+      box-shadow: 0 0 0 2px rgba(184, 142, 61, 0.28);
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb:hover {
+      background: #9A7328;
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-teal-500/30 selection:text-teal-200">
-  <!-- ヘッダー -->
-  <header class="border-b border-slate-800/90 bg-slate-900/75 backdrop-blur sticky top-0 z-20">
+<body class="min-h-screen bg-[#E8ECEF] text-[#1E2936] antialiased selection:bg-[#247B8C]/20 selection:text-[#1E2936]">
+  <!-- ヘッダー（ダークペトロール #12202B で引き締め） -->
+  <header class="border-b border-[#233645] bg-[#12202B]/95 backdrop-blur sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">ファルカ杯ビルド比較チェッカー</h1>
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#D6AD5C] ring-2 ring-[#D6AD5C]/35"></span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[#F8FAFC]">ファルカ杯ビルド比較チェッカー</h1>
         </div>
-        <p class="text-xs text-slate-400 mt-0.5">
-          現在装備中の全体ステータスから杯を差し引いた基準ATKをもとに、炎杯と攻撃力%杯の期待値・逆転目安をリアルタイム比較
+        <p class="text-xs text-[#94A3B8] mt-0.5">
+          最上段の基準杯と基準ステータスを連動させ、炎杯と攻撃力%杯の差・逆転ラインを確認
         </p>
       </div>
       <div class="flex items-center gap-2.5 self-end sm:self-auto">
-        <div id="activeBuffSummary" class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-mono text-slate-200">
-          合計バフ: 読み込み中...
+        <div id="activeBuffSummary" class="px-3 py-1.5 rounded-lg bg-[#0B1218] border border-[#233645] text-xs font-mono font-semibold text-[#3EE6D0]">
+          合計バフ: -
         </div>
         <button
           id="resetSampleBtn"
           type="button"
-          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 transition cursor-pointer"
+          class="px-3 py-1.5 rounded-lg bg-[#1A2D3D] hover:bg-[#223B4F] border border-[#2E475B] text-xs font-semibold text-[#E2E8F0] transition cursor-pointer"
         >
           サンプル初期化
         </button>
@@ -44,466 +81,1865 @@
     </div>
   </header>
 
-  <!-- メインコンテンツ -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- 左カラム（入力・設定） -->
-    <section class="lg:col-span-5 space-y-6">
-      <!-- 1. 凸数とパーティーバフ -->
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 text-xs flex items-center justify-center font-mono">1</span>
-            凸数とパーティーバフ設定
+  <!-- メインコンテナ -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- =========================================================
+         共通「前提パネル」（全タブ共通のコントロールエリア）
+         ========================================================= -->
+    <section aria-label="共通前提設定" class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#EEF2F5]/75 border-b border-[#DCE3EA] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded-md bg-[#247B8C] text-white text-[11px] font-bold tracking-wide">
+            全タブ共通前提
+          </span>
+          <h2 class="text-sm font-bold text-[#1E2936]">
+            ファルカ凸数・レベル・武器精錬・パーティーバフ
           </h2>
-          <span class="text-[11px] text-slate-400">リアルタイム反映</span>
         </div>
-
-        <div class="space-y-1.5">
-          <div class="text-xs text-slate-300 font-medium">ファルカ 凸数（炎 / 風ダメージ割合）</div>
-          <div class="grid grid-cols-3 gap-2" id="constellationGroup">
-            <button type="button" data-const="C0" class="const-btn rounded-xl border p-2.5 text-left transition cursor-pointer">
-              <div class="text-xs font-bold">無凸</div>
-              <div class="text-[11px] text-slate-400 font-mono mt-0.5">炎75.9% / 風24.1%</div>
-            </button>
-            <button type="button" data-const="C1" class="const-btn rounded-xl border p-2.5 text-left transition cursor-pointer">
-              <div class="text-xs font-bold">1凸</div>
-              <div class="text-[11px] text-slate-400 font-mono mt-0.5">炎73.4% / 風26.6%</div>
-            </button>
-            <button type="button" data-const="C2" class="const-btn rounded-xl border p-2.5 text-left transition cursor-pointer">
-              <div class="text-xs font-bold">2凸</div>
-              <div class="text-[11px] text-slate-400 font-mono mt-0.5">炎64.4% / 風35.6%</div>
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <div class="text-xs text-slate-300 font-medium">切り替え可能なパーティーバフ</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 cursor-pointer hover:border-slate-700 transition">
-              <span class="text-xs text-slate-200">
-                プルーネ完凸 <span class="text-[11px] font-mono text-teal-300 ml-1">攻撃+350</span>
-              </span>
-              <input id="buffPruneC6" type="checkbox" class="rounded accent-teal-400 w-4 h-4" />
-            </label>
-            <label class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 cursor-pointer hover:border-slate-700 transition">
-              <span class="text-xs text-slate-200">
-                ニコ2凸 <span class="text-[11px] font-mono text-teal-300 ml-1">攻撃+300</span>
-              </span>
-              <input id="buffNicoC2" type="checkbox" class="rounded accent-teal-400 w-4 h-4" />
-            </label>
-            <label class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 cursor-pointer hover:border-slate-700 transition">
-              <span class="text-xs text-slate-200">
-                ニコモチーフ武器 <span class="text-[11px] font-mono text-amber-300 ml-1">ダメ+26%</span>
-              </span>
-              <input id="buffNicoSig" type="checkbox" class="rounded accent-teal-400 w-4 h-4" />
-            </label>
-            <label class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 cursor-pointer hover:border-slate-700 transition">
-              <span class="text-xs text-slate-200">
-                ドゥリンモチーフ武器 <span class="text-[11px] font-mono text-teal-300 ml-1">攻撃+28%</span>
-              </span>
-              <input id="buffDurinSig" type="checkbox" class="rounded accent-teal-400 w-4 h-4" />
-            </label>
-          </div>
-        </div>
-
-        <p class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800/80 pt-3">
-          ※固定前提：基礎攻撃力 960.84 / 杯メイン 46.6% / 基礎味方バフ（攻撃+55%、実数+900、ダメ+115%）※聖遺物サブ実数は加算しません。
-        </p>
-      </div>
-
-      <!-- 2. 現在装備中のステータス -->
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-3">
-        <h2 class="text-sm font-bold text-white flex items-center gap-2">
-          <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 text-xs flex items-center justify-center font-mono">2</span>
-          現在装備中のステータス（バフなし・炎共鳴なし）
-        </h2>
-        <p class="text-xs text-slate-400">
-          非編成時のキャラ詳細画面またはビルドカードの全体数値を入力してください。
-        </p>
-        <div class="grid grid-cols-3 gap-3 pt-1">
-          <div>
-            <label for="statAtk" class="block text-[11px] text-slate-400 mb-1">攻撃力（全体）</label>
-            <input
-              id="statAtk"
-              type="number"
-              step="1"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none px-3 py-2 text-sm font-mono text-white"
-            />
-          </div>
-          <div>
-            <label for="statCr" class="block text-[11px] text-slate-400 mb-1">会心率 %（全体）</label>
-            <input
-              id="statCr"
-              type="number"
-              step="0.1"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none px-3 py-2 text-sm font-mono text-white"
-            />
-          </div>
-          <div>
-            <label for="statCd" class="block text-[11px] text-slate-400 mb-1">会心ダメ %（全体）</label>
-            <input
-              id="statCd"
-              type="number"
-              step="0.1"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none px-3 py-2 text-sm font-mono text-white"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. 比較する杯リスト -->
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 text-xs flex items-center justify-center font-mono">3</span>
-            比較する杯リスト（<span id="gobletCount">0</span> 件）
-          </h2>
-          <span class="text-[11px] text-slate-400">バッジクリックで炎/攻撃を切替</span>
-        </div>
-
-        <p class="text-xs text-slate-400 leading-relaxed">
-          「現在装備中」に選んだ杯のステータスは差し引かれ、比較対象の杯に置き換えて期待値を算出します。
-        </p>
-
-        <div id="gobletListContainer" class="space-y-3 max-h-[430px] overflow-y-auto pr-1"></div>
-
-        <!-- 新しい杯を追加 -->
-        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-3">
-          <div class="text-xs font-bold text-slate-200">+ 新しい杯を追加</div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              id="newTypePyroBtn"
-              type="button"
-              class="py-2 px-3 rounded-lg border text-xs font-bold transition cursor-pointer"
-            >
-              🔥 炎元素ダメージ杯
-            </button>
-            <button
-              id="newTypeAtkBtn"
-              type="button"
-              class="py-2 px-3 rounded-lg border text-xs font-bold transition cursor-pointer"
-            >
-              ⚔️ 攻撃力%杯
-            </button>
-          </div>
-
-          <div>
-            <label for="newGobletMemo" class="block text-[11px] text-slate-400 mb-1">メモ名（任意）</label>
-            <input
-              id="newGobletMemo"
-              type="text"
-              placeholder="例：炎杯②（会心率寄り）"
-              class="w-full rounded-lg bg-slate-900 border border-slate-700 focus:border-teal-400 focus:outline-none px-3 py-1.5 text-xs text-white"
-            />
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label for="newSubCr" class="block text-[11px] text-slate-400 mb-1">サブOP 会心率%</label>
-              <input
-                id="newSubCr"
-                type="number"
-                step="0.1"
-                value="6.6"
-                class="w-full rounded-lg bg-slate-900 border border-slate-700 focus:border-teal-400 focus:outline-none px-2.5 py-1.5 text-xs font-mono text-white"
-              />
-            </div>
-            <div>
-              <label for="newSubCd" class="block text-[11px] text-slate-400 mb-1">サブOP 会心ダメ%</label>
-              <input
-                id="newSubCd"
-                type="number"
-                step="0.1"
-                value="19.8"
-                class="w-full rounded-lg bg-slate-900 border border-slate-700 focus:border-teal-400 focus:outline-none px-2.5 py-1.5 text-xs font-mono text-white"
-              />
-            </div>
-            <div>
-              <label for="newSubAtk" class="block text-[11px] text-slate-400 mb-1">サブOP 攻撃力%</label>
-              <input
-                id="newSubAtk"
-                type="number"
-                step="0.1"
-                value="0"
-                class="w-full rounded-lg bg-slate-900 border border-slate-700 focus:border-teal-400 focus:outline-none px-2.5 py-1.5 text-xs font-mono text-white"
-              />
-            </div>
-          </div>
-
+        <div class="flex items-center gap-3">
+          <span id="commonEnvSummaryText" class="text-[11px] font-mono text-[#5A6B7C] hidden sm:inline">
+            Lv.90 (基礎960.86) / 1凸 / 狼の武勲詩 R1
+          </span>
           <button
-            id="addGobletBtn"
+            id="toggleCommonPanelBtn"
             type="button"
-            class="w-full py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs transition cursor-pointer"
+            aria-expanded="true"
+            class="lg:hidden px-2.5 py-1 rounded-lg bg-[#F7F9FA] hover:bg-[#DFEFF2] border border-[#CBD5DF] text-xs font-semibold text-[#1D6675] transition cursor-pointer"
           >
-            比較する杯リストに追加
+            設定を折りたたむ ▲
           </button>
+        </div>
+      </div>
+
+      <div id="commonPanelBody" class="p-4 sm:p-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- 左：ファルカ 凸数（4カラム） -->
+          <div class="lg:col-span-4 flex flex-col">
+            <div class="text-xs text-[#1E2936] font-semibold mb-1.5">ファルカ 凸数（炎 / 風ダメージ割合）</div>
+            <div class="grid grid-cols-3 gap-2 flex-1">
+              <button type="button" data-const="C0" class="const-btn rounded-xl border p-2.5 text-left transition cursor-pointer flex flex-col justify-center">
+                <div class="text-xs font-bold">無凸</div>
+                <div class="const-sub text-[10px] font-mono mt-0.5 leading-tight">炎75.9%<br class="sm:hidden" /> / 風24.1%</div>
+              </button>
+              <button type="button" data-const="C1" class="const-btn rounded-xl border p-2.5 text-left transition cursor-pointer flex flex-col justify-center">
+                <div class="text-xs font-bold">1凸</div>
+                <div class="const-sub text-[10px] font-mono mt-0.5 leading-tight">炎73.4%<br class="sm:hidden" /> / 風26.6%</div>
+              </button>
+              <button type="button" data-const="C2" class="const-btn rounded-xl border p-2.5 text-left transition cursor-pointer flex flex-col justify-center">
+                <div class="text-xs font-bold">2凸</div>
+                <div class="const-sub text-[10px] font-mono mt-0.5 leading-tight">炎64.4%<br class="sm:hidden" /> / 風35.6%</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 中央：レベル＆精錬ランク（4カラム・スライダー操作に一本化） -->
+          <div class="lg:col-span-4 flex flex-col">
+            <div class="text-xs text-[#1E2936] font-semibold mb-1.5">キャラクターLv・武器精錬</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 flex-1">
+              <!-- 1行コンパクト：ファルカ レベル -->
+              <div class="rounded-xl border border-[#DCE3EA] bg-[#EEF2F5] px-3 py-2 flex flex-col justify-center space-y-1.5">
+                <div class="flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 flex-1 max-w-[230px]">
+                    <label for="charLevelSlider" class="text-xs font-semibold text-[#1E2936] whitespace-nowrap">Lv</label>
+                    <input
+                      id="charLevelSlider"
+                      type="range"
+                      min="0"
+                      max="2"
+                      step="1"
+                      value="0"
+                      class="compact-slider w-full"
+                    />
+                  </div>
+                  <span id="charLevelBadge" class="px-2 py-0.5 rounded bg-[#DFEFF2] border border-[#9CCAD3] text-xs font-mono font-bold text-[#1D6675] whitespace-nowrap shrink-0">
+                    Lv.90
+                  </span>
+                </div>
+                <div class="flex items-center justify-end text-[10px] font-mono text-[#5A6B7C]">
+                  <span id="baseAtkHint" class="text-[#1E2936] font-semibold">基礎ATK: 960.86</span>
+                </div>
+              </div>
+
+              <!-- 1行コンパクト：狼の武勲詩 精錬ランク -->
+              <div class="rounded-xl border border-[#DCE3EA] bg-[#EEF2F5] px-3 py-2 flex flex-col justify-center space-y-1.5">
+                <div class="flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 flex-1 max-w-[230px]">
+                    <label for="weaponRefineSlider" class="text-xs font-semibold text-[#1E2936] whitespace-nowrap">精錬</label>
+                    <input
+                      id="weaponRefineSlider"
+                      type="range"
+                      min="1"
+                      max="5"
+                      step="1"
+                      value="1"
+                      class="compact-slider gold-slider w-full"
+                    />
+                  </div>
+                  <span id="weaponRefineBadge" class="px-2 py-0.5 rounded bg-[#F9F3E6] border border-[#D6AD5C] text-xs font-mono font-bold text-[#8F6A22] whitespace-nowrap shrink-0">
+                    R1
+                  </span>
+                </div>
+                <div class="flex items-center justify-end text-[10px] font-mono text-[#5A6B7C]">
+                  <span id="weaponBuffHint" class="text-[#8F6A22] font-semibold">4層: ダメ/会心ダメ+30.0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：切り替え可能なパーティーバフ（4カラム） -->
+          <div class="lg:col-span-4 flex flex-col">
+            <div class="text-xs text-[#1E2936] font-semibold mb-1.5">切り替え可能なパーティーバフ</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2 flex-1">
+              <label class="flex items-center justify-between rounded-xl border border-[#DCE3EA] bg-[#EEF2F5] px-2.5 py-2 cursor-pointer hover:border-[#247B8C]/60 transition">
+                <span class="text-xs text-[#1E2936]">
+                  プルーネ完凸 <span class="text-[10px] font-mono font-bold text-[#247B8C] ml-0.5">攻+350</span>
+                </span>
+                <input id="buffPruneC6" type="checkbox" class="rounded accent-[#247B8C] w-4 h-4" />
+              </label>
+              <label class="flex items-center justify-between rounded-xl border border-[#DCE3EA] bg-[#EEF2F5] px-2.5 py-2 cursor-pointer hover:border-[#247B8C]/60 transition">
+                <span class="text-xs text-[#1E2936]">
+                  ニコ2凸 <span class="text-[10px] font-mono font-bold text-[#247B8C] ml-0.5">攻+300</span>
+                </span>
+                <input id="buffNicoC2" type="checkbox" class="rounded accent-[#247B8C] w-4 h-4" />
+              </label>
+              <label class="flex items-center justify-between rounded-xl border border-[#DCE3EA] bg-[#EEF2F5] px-2.5 py-2 cursor-pointer hover:border-[#247B8C]/60 transition">
+                <span class="text-xs text-[#1E2936]">
+                  ニコ餅武器 <span class="text-[10px] font-mono font-bold text-[#9A7328] ml-0.5">ダメ+26%</span>
+                </span>
+                <input id="buffNicoSig" type="checkbox" class="rounded accent-[#247B8C] w-4 h-4" />
+              </label>
+              <label class="flex items-center justify-between rounded-xl border border-[#DCE3EA] bg-[#EEF2F5] px-2.5 py-2 cursor-pointer hover:border-[#247B8C]/60 transition">
+                <span class="text-xs text-[#1E2936]">
+                  ドゥリン餅 <span class="text-[10px] font-mono font-bold text-[#247B8C] ml-0.5">攻+28%</span>
+                </span>
+                <input id="buffDurinSig" type="checkbox" class="rounded accent-[#247B8C] w-4 h-4" />
+              </label>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 右カラム（ランキング・逆転グラフ） -->
-    <section class="lg:col-span-7 space-y-6">
-      <!-- 期待値ランキング -->
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-          <h2 class="text-sm font-bold text-white">杯ビルド 期待値ランキング・逆転目安</h2>
-          <span class="text-[11px] text-slate-400">※逆転目安は会心ダメ +6.6% をサブOP1回分として換算</span>
+    <!-- =========================================================
+         下部3タブ切り替えバー
+         ========================================================= -->
+    <nav aria-label="メインビュー切り替え" class="rounded-2xl bg-[#12202B] p-1.5 shadow-sm border border-[#233645]">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button
+          type="button"
+          data-tab="compare"
+          class="main-tab-btn rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+        >
+          <span class="font-mono opacity-80">1.</span>
+          <span>杯比較・順位</span>
+        </button>
+        <button
+          type="button"
+          data-tab="chart"
+          class="main-tab-btn rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+        >
+          <span class="font-mono opacity-80">2.</span>
+          <span>逆転ライン分析</span>
+        </button>
+        <button
+          type="button"
+          data-tab="docs"
+          class="main-tab-btn rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+        >
+          <span class="font-mono opacity-80">3.</span>
+          <span>計算仕様・参考文献・権利表記</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =========================================================
+         タブ1：杯比較・順位（基準ステータス ＋ 基準杯/候補リスト ＋ ランキング）
+         ========================================================= -->
+    <div id="tabPanel-compare" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <section class="lg:col-span-5 space-y-5">
+        <!-- A：基準ステータス（案3: 2モード切替＋案1: リアルタイム自動反映） -->
+        <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-[#1E2936] flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-[#DFEFF2] border border-[#9CCAD3] text-[#1D6675] text-xs flex items-center justify-center font-mono font-bold">A</span>
+              基準ステータス（非編成・バフなし）
+            </h2>
+            <span class="text-[10px] font-bold text-[#247B8C] bg-[#DFEFF2] px-2 py-0.5 rounded-full">
+              即時自動反映
+            </span>
+          </div>
+
+          <!-- 2モード切替（ステータス逆算 vs 目安プリセット） -->
+          <div role="tablist" aria-label="基準ステータス入力モード" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#EEF2F5] border border-[#DCE3EA]">
+            <button
+              type="button"
+              role="tab"
+              data-base-mode="calc"
+              class="base-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1"
+            >
+              <span>⚡</span>
+              <span>ステータス逆算</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-base-mode="preset"
+              class="base-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1"
+            >
+              <span>🎯</span>
+              <span>目安プリセット</span>
+            </button>
+          </div>
+
+          <!-- モード1：全体ステータスから逆算（リアルタイム自動反映） -->
+          <div id="baseModePanel-calc" class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="convTotalAtk" class="block text-[10px] text-[#5A6B7C] mb-0.5">詳細 攻撃力</label>
+                <input id="convTotalAtk" type="number" step="1" min="0" value="2651" class="w-full rounded-lg bg-[#FFFFFF] border border-[#CBD5DF] focus:border-[#247B8C] focus:outline-none px-2 py-1 text-xs font-mono text-[#1E2936]" />
+              </div>
+              <div>
+                <label for="convTotalCr" class="block text-[10px] text-[#5A6B7C] mb-0.5">詳細 会心率%</label>
+                <input id="convTotalCr" type="number" step="0.1" min="0" value="80.0" class="w-full rounded-lg bg-[#FFFFFF] border border-[#CBD5DF] focus:border-[#247B8C] focus:outline-none px-2 py-1 text-xs font-mono text-[#1E2936]" />
+              </div>
+              <div>
+                <label for="convTotalCd" class="block text-[10px] text-[#5A6B7C] mb-0.5">詳細 会心ダメ%</label>
+                <input id="convTotalCd" type="number" step="0.1" min="0" value="250.0" class="w-full rounded-lg bg-[#FFFFFF] border border-[#CBD5DF] focus:border-[#247B8C] focus:outline-none px-2 py-1 text-xs font-mono text-[#1E2936]" />
+              </div>
+            </div>
+
+            <!-- 基準杯の差し引き内容を重複なく1行でシンプルに表示 -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#DCE3EA] text-[10px] font-mono">
+              <span id="syncGobletDetailText" class="text-[#5A6B7C] truncate">
+                差引：率 10.6% / ダメ 20.0% / 攻 0.0%
+              </span>
+              <span id="syncGobletTypeBadge" class="px-1.5 py-0.5 rounded font-bold bg-[#DFEFF2] text-[#247B8C] shrink-0">
+                攻撃力% 46.6%
+              </span>
+            </div>
+          </div>
+
+          <!-- モード2：ワンクリックプリセット -->
+          <div id="baseModePanel-preset" class="hidden rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3 space-y-2">
+            <div class="text-[11px] text-[#5A6B7C]">全体ステータス目安を選択（即座に反映）：</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                data-preset="starter"
+                class="preset-btn rounded-lg border px-2 py-2 text-left transition cursor-pointer"
+              >
+                <div class="text-xs font-bold text-[#1E2936]">厳選途中</div>
+                <div class="preset-sub text-[10px] font-mono mt-0.5 leading-tight">攻2498 / 率72<br />ダメ216</div>
+              </button>
+              <button
+                type="button"
+                data-preset="standard"
+                class="preset-btn rounded-lg border px-2 py-2 text-left transition cursor-pointer"
+              >
+                <div class="text-xs font-bold text-[#1D6675]">標準ビルド</div>
+                <div class="preset-sub text-[10px] font-mono mt-0.5 leading-tight">攻2651 / 率80<br />ダメ250</div>
+              </button>
+              <button
+                type="button"
+                data-preset="endgame"
+                class="preset-btn rounded-lg border px-2 py-2 text-left transition cursor-pointer"
+              >
+                <div class="text-xs font-bold text-[#9A7328]">厳選済み</div>
+                <div class="preset-sub text-[10px] font-mono mt-0.5 leading-tight">攻2768 / 率86<br />ダメ272</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 算出された杯なし基準サマリー -->
+          <div
+            id="derivedBaseSummary"
+            class="rounded-lg bg-[#EEF2F5] border border-[#CBD5DF] px-3 py-2 text-[11px] font-mono font-semibold text-[#1E2936] transition-all duration-300"
+          >
+            杯なし基準: -
+          </div>
         </div>
 
-        <div id="buildListContainer" class="space-y-3"></div>
-      </div>
+        <!-- B：基準杯・比較候補リスト -->
+        <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-[#1E2936] flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-[#DFEFF2] border border-[#9CCAD3] text-[#1D6675] text-xs flex items-center justify-center font-mono font-bold">B</span>
+              基準杯・比較候補リスト（<span id="gobletCount">0</span> 件）
+            </h2>
+            <button
+              id="addNewGobletQuickBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-[#247B8C] hover:bg-[#1D6675] text-white text-xs font-bold transition cursor-pointer shadow-2xs"
+            >
+              + 新しい杯を追加
+            </button>
+          </div>
 
-      <!-- 攻撃力%杯が炎杯を逆転するための必要会心ダメ -->
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-3">
-        <div>
-          <h2 class="text-sm font-bold text-white">攻撃力%杯が炎杯を逆転するための必要会心ダメ</h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            現在の凸数・バフ条件における詳細画面CD（220%〜270%）別の逆転ライン（基準：攻杯サブ攻0% vs 炎杯サブ攻+5.0%）
+          <p class="text-[11px] text-[#5A6B7C] leading-snug">
+            最上段が現在の<strong>基準杯</strong>（メイン切替で詳細ATK自動補正）。候補の「⬆ 基準」で入替できます。
           </p>
+
+          <!-- 最上段：基準杯 固定スロット -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-[#1D6675]">
+              📌 最上段：基準杯（固定スロット）
+            </div>
+            <div id="baseGobletSlotContainer"></div>
+          </div>
+
+          <!-- 下段：比較候補リスト -->
+          <div class="space-y-2 pt-1.5 border-t border-[#DCE3EA]">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-[#5A6B7C]">
+              <span>下段：比較候補リスト（<span id="candidateGobletCount">0</span> 件）</span>
+              <span>末尾に追加</span>
+            </div>
+            <div id="gobletListContainer" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右：期待値ランキング -->
+      <section class="lg:col-span-7 space-y-5">
+        <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+            <div>
+              <h2 class="text-sm font-bold text-[#1E2936]">手持ち杯ビルド 期待値ランキング・逆転目安</h2>
+              <p class="text-[11px] text-[#5A6B7C] mt-0.5">
+                上の「共通前提」＋「基準ステータス」＋「各杯のサブOP」を合算し、1位（100.0%）を基準とした実戦期待値順位です。
+              </p>
+            </div>
+            <span class="text-[11px] text-[#5A6B7C] whitespace-nowrap">※1伸び目安＝会心ダメ +6.6%</span>
+          </div>
+
+          <div id="buildListContainer" class="space-y-3"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         タブ2：逆転ライン分析（基準ステータス連動モデル）
+         ========================================================= -->
+    <div id="tabPanel-chart" class="tab-panel hidden space-y-6">
+      <section class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 sm:p-6 space-y-3.5">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-[#DFEFF2] border border-[#9CCAD3] text-[11px] font-bold text-[#1D6675]">
+                基準ステータス連動シミュレーター
+              </span>
+              <h2 class="text-base font-bold text-[#1E2936]">
+                凸数・バフ別の逆転ライン（攻撃力%杯が炎杯を超える必要会心ダメ）
+              </h2>
+            </div>
+            <p class="text-xs text-[#5A6B7C] mt-1 leading-relaxed">
+              上部の「共通前提」と、タブ1の最上段基準杯・基準ステータスに連動し、実戦会心ダメ帯（240%〜300%）別に「あと何%の会心ダメがあれば攻撃力%杯が炎杯を上回るか」を表示します（※手持ち杯リストとは独立した理論比較曲線です）
+            </p>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-1 rounded-md bg-teal-500/15 border border-teal-500/30 text-[11px] font-semibold text-teal-300">
-            リアルタイム連動
+          <span class="px-2.5 py-1 rounded-md bg-[#DFEFF2] border border-[#9CCAD3] text-[11px] font-semibold text-[#1D6675]">
+            上部共通前提・タブ1基準杯とリアルタイム連動
           </span>
-          <span id="chartEnvBadge" class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300">
+          <span id="chartEnvBadge" class="px-2.5 py-1 rounded-md bg-[#EEF2F5] border border-[#CBD5DF] text-[11px] font-mono text-[#1E2936]">
             -
           </span>
         </div>
 
-        <div class="h-72 w-full pt-1">
+        <div class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] px-3.5 py-2.5 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
+            <span class="flex items-center gap-2 text-[#1D6675] font-bold">
+              <span class="inline-block w-5 h-[3px] bg-[#247B8C] rounded-full"></span>
+              炎杯にサブ攻+5.0%（1伸び）あり
+            </span>
+            <span class="flex items-center gap-2 text-[#8F6A22] font-bold">
+              <span class="inline-block w-5 h-[3px] bg-[#C6973E] rounded-full"></span>
+              サブOP条件が同じ（攻+0%同士）
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] font-normal text-[#5A6B7C]">
+            <span class="inline-flex items-center gap-2">
+              <span class="inline-block w-4 border-t-[1.5px] border-dashed border-[#94A3B8]"></span>
+              1伸び目安（会心ダメ +6.6%）
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <span class="inline-block w-4 border-t-[1.5px] border-dashed border-[#B88E3D]"></span>
+              2伸び目安（会心ダメ +13.2%）
+            </span>
+          </div>
+        </div>
+
+        <div class="h-60 sm:h-72 lg:h-80 w-full pt-1 pb-1">
           <canvas id="gobletBreakEvenChart"></canvas>
         </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         タブ3：計算仕様・参考文献・権利表記
+         ========================================================= -->
+    <div id="tabPanel-docs" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <section class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2 border-b border-[#DCE3EA] pb-3">
+            <span class="w-6 h-6 rounded-lg bg-[#DFEFF2] border border-[#9CCAD3] text-[#1D6675] text-xs flex items-center justify-center font-mono font-bold">01</span>
+            <h2 class="text-base font-bold text-[#1E2936]">計算ロジック・固定前提仕様</h2>
+          </div>
+
+          <div class="space-y-3 text-xs text-[#1E2936] leading-relaxed">
+            <div class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3.5 space-y-1.5">
+              <div class="font-bold text-[#1D6675]">1. 期待値スコア算出式</div>
+              <p class="font-mono text-[11px] bg-[#F7F9FA] border border-[#CBD5DF] rounded-lg px-2.5 py-2 text-[#1E2936]">
+                期待値 ＝ 最終攻撃力 × (1 + 実戦会心率 × 実戦会心ダメ) × 加重ダメージバフ倍率
+              </p>
+              <p class="text-[#5A6B7C]">
+                ※会心率は上限 100.0% でキャップされます。聖遺物サブステータスの攻撃力実数は微差のため計算に含めていません。
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3.5 space-y-1.5">
+              <div class="font-bold text-[#1D6675]">2. 基礎攻撃力（キャラ基礎 ＋ 狼の武勲詩 Lv.90 基礎608）</div>
+              <ul class="list-disc list-inside text-[#1E2936] space-y-0.5 font-mono text-[11px]">
+                <li>Lv.90 時：960.86</li>
+                <li>Lv.95 時：1000.5</li>
+                <li>Lv.100 時：1040.2</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3.5 space-y-1.5">
+              <div class="font-bold text-[#1D6675]">3. 凸数別の元素ダメージ割合（炎 / 風）</div>
+              <ul class="list-disc list-inside text-[#1E2936] space-y-0.5 font-mono text-[11px]">
+                <li>無凸（C0）：炎 75.9% / 風 24.1%</li>
+                <li>1凸（C1）：炎 73.4% / 風 26.6%</li>
+                <li>2凸（C2）：炎 64.4% / 風 35.6%</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3.5 space-y-1.5">
+              <div class="font-bold text-[#1D6675]">4. 固定前提バフ・聖遺物・武器・逆転ライン条件</div>
+              <ul class="list-disc list-inside text-[#5A6B7C] space-y-1">
+                <li>杯メインステータス：攻撃力% +46.6% または 炎元素ダメージ +46.6%</li>
+                <li>基礎味方バフ：攻撃力 +55% / 攻撃力実数 +900 / 与ダメージ +115%</li>
+                <li>聖遺物セット効果：風立ち4セット前提（会心率 +20.0%）</li>
+                <li>モチーフ武器「狼の武勲詩」：四風の詩4層＋魔導秘儀発動前提（R1: +30% 〜 R5: +62%）</li>
+                <li>タブ2 逆転ライン：タブ1の最上段基準杯・基準ステータス（装着杯の会心率＋風立ち4セット20.0%）と上部共通前提から算出</li>
+                <li>サブOP平均1伸び換算：会心ダメ +6.6% / 攻撃力% +5.0%</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2 border-b border-[#DCE3EA] pb-3">
+              <span class="w-6 h-6 rounded-lg bg-[#F9F3E6] border border-[#D6AD5C] text-[#8F6A22] text-xs flex items-center justify-center font-mono font-bold">02</span>
+              <h2 class="text-base font-bold text-[#1E2936]">参考文献・データ出典リスト</h2>
+            </div>
+
+            <ul class="space-y-2.5 text-xs text-[#1E2936]">
+              <li class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3">
+                <div class="font-bold text-[#1E2936]">原神 公式ゲーム内データ・キャラクター詳細仕様</div>
+                <p class="text-[11px] text-[#5A6B7C] mt-0.5">
+                  キャラクター基礎ステータス、命ノ星座効果、武器「狼の武勲詩」精錬ランク別効果量、聖遺物メインステータス倍率（★5 Lv.20基準）。
+                </p>
+              </li>
+              <li class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3">
+                <div class="font-bold text-[#1E2936]">KeqingMains (KQM) Theorycrafting Library / Genshin Impact Wiki</div>
+                <p class="text-[11px] text-[#5A6B7C] mt-0.5">
+                  ダメージ計算式（乗算枠の定義）、聖遺物サブステータス平均上昇値（KQM基準・会心ダメ6.6% / 攻撃力5.0%）。
+                </p>
+              </li>
+              <li class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3">
+                <div class="font-bold text-[#1E2936]">ファルカ ローテーション別元素ダメージ配分検証データ</div>
+                <p class="text-[11px] text-[#5A6B7C] mt-0.5">
+                  無凸（炎75.9%・風24.1%）、1凸（炎73.4%・風26.6%）、2凸（炎64.4%・風35.6%）のダメージ割合モデルおよび編成バフ前提。
+                </p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 sm:p-6 space-y-3.5">
+            <div class="flex items-center gap-2 border-b border-[#DCE3EA] pb-3">
+              <span class="w-6 h-6 rounded-lg bg-[#12202B] text-[#D6AD5C] text-xs flex items-center justify-center font-mono font-bold">03</span>
+              <h2 class="text-base font-bold text-[#1E2936]">著作権・商標表記および免責事項</h2>
+            </div>
+
+            <div class="space-y-2.5 text-xs text-[#5A6B7C] leading-relaxed">
+              <p>
+                本ツールは『原神（Genshin Impact）』のプレイヤー向けに作成された非公式のビルド比較・計算補助ツールです。COGNOSPHERE PTE. LTD. および HoYoverse とは一切関係ありません。
+              </p>
+              <p>
+                『原神（Genshin Impact）』、キャラクター名、武器名、聖遺物名および関連するすべての名称・商標・登録商標は、COGNOSPHERE PTE. LTD. またはその関連会社の財産です。
+              </p>
+              <div class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3 text-[11px] text-[#5A6B7C]">
+                <strong class="text-[#1E2936]">免責事項：</strong>
+                本ツールの計算結果は一定のローテーションおよび固定バフ前提に基づく理論期待値であり、敵の耐性・レベル差補正・元素反応・実戦でのスキル回し等により実際のダメージとは異なる場合があります。
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
+
   </main>
 
   <!-- トースト通知 -->
   <div
     id="toastMessage"
-    class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold border border-slate-600 shadow-xl opacity-0 translate-y-2 pointer-events-none transition-all duration-200"
-  ></div>
+    class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#1E2936] text-[#F7F9FA] text-xs font-bold border border-[#CBD5DF]/40 shadow-xl opacity-0 translate-y-2 pointer-events-none transition-all duration-200 flex items-center gap-3"
+  >
+    <span id="toastText"></span>
+    <button
+      id="toastUndoBtn"
+      type="button"
+      class="hidden px-2 py-0.5 rounded bg-[#D6AD5C]/15 hover:bg-[#D6AD5C]/30 border border-[#D6AD5C] text-[11px] text-[#D6AD5C] cursor-pointer"
+    >
+      元に戻す
+    </button>
+  </div>
 
   <script>
-(function () {
-  let breakEvenChartInstance = null;
+    (function () {
+      const STORAGE_KEY = 'faruka_goblet_checker_v6_6';
 
-  function getPyroRatioByConstellation() {
-    const bodyText = document.body.innerText || '';
-    const buttons = Array.from(document.querySelectorAll('button'));
-    for (const btn of buttons) {
-      const txt = btn.innerText || '';
-      const cls = btn.className || '';
-      const isSelected =
-        btn.getAttribute('aria-pressed') === 'true' ||
-        cls.includes('emerald') ||
-        cls.includes('sky') ||
-        cls.includes('indigo') ||
-        cls.includes('teal') ||
-        cls.includes('active') ||
-        (btn.style && btn.style.borderColor && btn.style.borderColor !== '');
-      if (isSelected && txt.includes('炎') && txt.includes('風')) {
-        const m = txt.match(/炎\s*([0-9.]+)\s*%/);
-        if (m) return parseFloat(m[1]) / 100;
+      const LEVEL_STEPS = [90, 95, 100];
+      const LEVEL_BASE_ATK = {
+        90: 960.86,
+        95: 1000.5,
+        100: 1040.2
+      };
+
+      const WOLF_WEAPON_REFINEMENTS = {
+        1: { label: 'R1', perStack: 7.5, totalDmgPct: 0.30, totalCdPct: 30.0 },
+        2: { label: 'R2', perStack: 9.5, totalDmgPct: 0.38, totalCdPct: 38.0 },
+        3: { label: 'R3', perStack: 11.5, totalDmgPct: 0.46, totalCdPct: 46.0 },
+        4: { label: 'R4', perStack: 13.5, totalDmgPct: 0.54, totalCdPct: 54.0 },
+        5: { label: 'R5', perStack: 15.5, totalDmgPct: 0.62, totalCdPct: 62.0 }
+      };
+
+      const GOBLET_MAIN_ATK_PCT = 0.466;
+      const GOBLET_MAIN_PYRO_PCT = 0.466;
+
+      const FIXED_ATK_BUFF = 0.55;
+      const FIXED_FLAT_ATK_BUFF = 900;
+      const FIXED_DMG_BUFF = 1.15;
+      const WIND_SET_CR_BUFF = 20.0;
+
+      const ONE_ROLL_CD_AVG = 6.6;
+      const ONE_ROLL_ATK_AVG = 5.0;
+
+      const TOTAL_PRESETS = {
+        starter: {
+          label: '厳選途中',
+          totalAtk: 2498,
+          totalCr: 72.0,
+          totalCd: 216.0,
+          gobletType: 'atk',
+          subCr: 10.0,
+          subCd: 16.0,
+          subAtk: 0
+        },
+        standard: {
+          label: '標準ビルド',
+          totalAtk: 2651,
+          totalCr: 80.0,
+          totalCd: 250.0,
+          gobletType: 'atk',
+          subCr: 10.5,
+          subCd: 20.0,
+          subAtk: 0
+        },
+        endgame: {
+          label: '厳選済み',
+          totalAtk: 2768,
+          totalCr: 86.0,
+          totalCd: 272.0,
+          gobletType: 'atk',
+          subCr: 11.0,
+          subCd: 22.0,
+          subAtk: 0
+        }
+      };
+
+      const CONSTELLATION_RATIOS = {
+        C0: { label: '無凸', pyro: 0.759, anemo: 0.241 },
+        C1: { label: '1凸', pyro: 0.734, anemo: 0.266 },
+        C2: { label: '2凸', pyro: 0.644, anemo: 0.356 }
+      };
+
+      function getCurrentBaseAtk(level) {
+        return LEVEL_BASE_ATK[level] || LEVEL_BASE_ATK[90];
       }
-    }
-    if (bodyText.includes('炎64.4%') || bodyText.includes('炎64.53%')) return 0.644;
-    if (bodyText.includes('炎73.4%')) return 0.734;
-    return 0.759;
-  }
 
-  function syncGobletBreakEvenChart() {
-    const canvas = document.getElementById('gobletBreakEvenChart');
-    if (!canvas || typeof Chart === 'undefined') return;
-
-    const baseAtk = typeof BASE_ATK !== 'undefined' ? BASE_ATK : 960.844;
-    const baseAtkPct = typeof FIXED_ATK_PCT !== 'undefined' ? FIXED_ATK_PCT : 0.55;
-    const baseFlatAtk = typeof FIXED_FLAT_ATK !== 'undefined' ? FIXED_FLAT_ATK : 900;
-    const baseDmgBonus = typeof FIXED_DMG_BONUS !== 'undefined' ? FIXED_DMG_BONUS : 1.45;
-    const cdBonus = typeof IN_COMBAT_CD_BONUS !== 'undefined' ? IN_COMBAT_CD_BONUS : 30.0;
-
-    let extraAtkPct = 0;
-    let extraFlatAtk = 0;
-    let extraDmgBonus = 0;
-
-    document.querySelectorAll('input[type="checkbox"]:checked').forEach((cb) => {
-      const labelEl = cb.closest('label') || cb.parentElement;
-      const text = (labelEl ? labelEl.innerText : '') || '';
-      const flatMatch = text.match(/攻撃\s*\+\s*([0-9,]+)/);
-      if (flatMatch) extraFlatAtk += parseFloat(flatMatch[1].replace(/,/g, ''));
-
-      const pctMatch = text.match(/攻撃%?x?\+?\s*([0-9.]+)\s*%/);
-      if (pctMatch) extraAtkPct += parseFloat(pctMatch[1]) / 100;
-
-      const dmgMatch = text.match(/ダメ\s*\+\s*([0-9.]+)\s*%/);
-      if (dmgMatch) extraDmgBonus += parseFloat(dmgMatch[1]) / 100;
-    });
-
-    const numberInputs = Array.from(document.querySelectorAll('input[type="number"]'));
-    let totalAtkInput = 2651;
-    for (const inp of numberInputs) {
-      const val = parseFloat(inp.value);
-      if (!isNaN(val) && val >= 1000) {
-        totalAtkInput = val;
-        break;
+      function getCurrentWeaponBuff(refine) {
+        return WOLF_WEAPON_REFINEMENTS[refine] || WOLF_WEAPON_REFINEMENTS[1];
       }
-    }
 
-    // 杯なし素の攻撃力（花・羽・時計・冠ベースから攻撃力%杯46.6%分を差し引いた目安）
-    const noGobletAtk = Math.max(1000, totalAtkInput - baseAtk * 0.466);
-
-    const totalAtkPct = baseAtkPct + extraAtkPct;
-    const totalFlatAtk = baseFlatAtk + extraFlatAtk;
-    const totalDmgBonus = baseDmgBonus + extraDmgBonus;
-    const pyroRatio = getPyroRatioByConstellation();
-    const anemoRatio = 1 - pyroRatio;
-
-    // 基準比較：攻撃力%杯（サブ攻撃+0%） vs 炎元素ダメージ杯（サブ攻撃+5.0%）
-    const subAtkPct = 0.05;
-    const atkPyroSub = noGobletAtk + baseAtk * totalAtkPct + totalFlatAtk + baseAtk * subAtkPct;
-    const atkAtkGoblet = noGobletAtk + baseAtk * totalAtkPct + totalFlatAtk + baseAtk * 0.466;
-
-    const rAtkSub = atkAtkGoblet / atkPyroSub;
-    const rDmg = pyroRatio * ((1 + totalDmgBonus + 0.466) / (1 + totalDmgBonus)) + anemoRatio * 1.0;
-
-    // 炎杯の総合リード率（L > 1 なら炎杯優勢）
-    const leadSub = rDmg / rAtkSub;
-
-    const dispCds = [220, 230, 240, 250, 260, 270];
-    const labels = dispCds.map((cd) => [`${cd}%`, `(実戦${cd + cdBonus}%)`]);
-
-    const mainLineData = dispCds.map((cd) =>
-      Number(((1 + (cd + cdBonus) / 100) * (leadSub - 1) * 100).toFixed(2))
-    );
-    const roll1LineData = dispCds.map(() => 6.6);
-    const roll2LineData = dispCds.map(() => 13.2);
-
-    const leadSubPct = ((leadSub - 1) * 100).toFixed(2);
-    const isAlreadyFavoredByAtk = leadSub <= 1.0;
-
-    const mainLabel = isAlreadyFavoredByAtk
-      ? `逆転必要会心ダメ（現在：攻撃力%杯が ${leadSubPct}% 有利・逆転不要）`
-      : `逆転に必要な実戦会心ダメ（炎杯リード +${leadSubPct}% ／ 炎杯サブ攻+5.0%基準）`;
-
-    const badge = document.getElementById('chartEnvBadge');
-    if (badge) {
-      if (isAlreadyFavoredByAtk) {
-        badge.textContent = `現在の条件では攻撃力%杯が有利（逆転不要）`;
-      } else {
-        badge.textContent = `基準：攻杯(サブ攻0%) vs 炎杯(サブ攻+5%) ｜ 炎${(pyroRatio * 100).toFixed(1)}% / 攻+${Math.round(totalAtkPct * 100)}% / 実数+${totalFlatAtk} / ダメ+${Math.round(totalDmgBonus * 100)}%`;
+      function round1NonNeg(num) {
+        const parsed = parseFloat(num);
+        if (!Number.isFinite(parsed) || parsed < 0) return 0;
+        return Math.round(parsed * 10) / 10;
       }
-    }
 
-    const ctx = canvas.getContext('2d');
-    if (breakEvenChartInstance) {
-      breakEvenChartInstance.data.labels = labels;
-      breakEvenChartInstance.data.datasets[0].label = mainLabel;
-      breakEvenChartInstance.data.datasets[0].data = mainLineData;
-      breakEvenChartInstance.data.datasets[1].data = roll1LineData;
-      breakEvenChartInstance.data.datasets[2].data = roll2LineData;
-      breakEvenChartInstance.update();
-      return;
-    }
+      function calcNoGobletStats(totalAtk, totalCr, totalCd, gobletType, subCr, subCd, subAtk, baseAtk) {
+        const mainAtkRemoved = gobletType === 'atk' ? GOBLET_MAIN_ATK_PCT : 0;
+        const removedAtk = baseAtk * (mainAtkRemoved + round1NonNeg(subAtk) / 100);
+        return {
+          atk: Math.max(0, Math.round(round1NonNeg(totalAtk) - removedAtk)),
+          cr: Math.max(0, Math.round((round1NonNeg(totalCr) - round1NonNeg(subCr)) * 10) / 10),
+          cd: Math.max(0, Math.round((round1NonNeg(totalCd) - round1NonNeg(subCd)) * 10) / 10)
+        };
+      }
 
-    breakEvenChartInstance = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [
+      function getBaseGoblet(targetState = state) {
+        if (!targetState || !Array.isArray(targetState.goblets) || targetState.goblets.length === 0) {
+          return {
+            id: 'goblet-base-fallback',
+            name: '基準杯',
+            type: 'atk',
+            subCr: 10.5,
+            subCd: 20.0,
+            subAtk: 0
+          };
+        }
+        return targetState.goblets[0];
+      }
+
+      function syncTotalSourceWithBaseGoblet() {
+        const baseGoblet = getBaseGoblet(state);
+        if (!state.totalSource) {
+          state.totalSource = { ...TOTAL_PRESETS.standard };
+        }
+        state.totalSource.gobletType = baseGoblet.type === 'pyro' ? 'pyro' : 'atk';
+        state.totalSource.subCr = round1NonNeg(baseGoblet.subCr);
+        state.totalSource.subCd = round1NonNeg(baseGoblet.subCd);
+        state.totalSource.subAtk = round1NonNeg(baseGoblet.subAtk);
+      }
+
+      function recalculateBaseFromCurrentSource() {
+        syncTotalSourceWithBaseGoblet();
+        const src = state.totalSource;
+        const baseAtk = getCurrentBaseAtk(state.charLevel);
+        state.baseStats = calcNoGobletStats(
+          src.totalAtk,
+          src.totalCr,
+          src.totalCd,
+          src.gobletType,
+          src.subCr,
+          src.subCd,
+          src.subAtk,
+          baseAtk
+        );
+      }
+
+      // B案：基準杯メイン（攻撃力% ⇄ 炎元素ダメージ）切替時に全体ステータス攻撃力を自動補正
+      function applyBaseGobletMainAutoCorrection(prevType, nextType) {
+        if (prevType === nextType) return;
+        const baseAtk = getCurrentBaseAtk(state.charLevel);
+        const deltaMainAtk = Math.round(baseAtk * GOBLET_MAIN_ATK_PCT);
+        const currentTotalAtk = Math.max(0, Math.round(round1NonNeg(state.totalSource.totalAtk)));
+
+        if (prevType === 'atk' && nextType === 'pyro') {
+          state.totalSource.totalAtk = Math.max(0, currentTotalAtk - deltaMainAtk);
+        } else if (prevType === 'pyro' && nextType === 'atk') {
+          state.totalSource.totalAtk = Math.max(0, currentTotalAtk + deltaMainAtk);
+        }
+        state.activePreset = null;
+        recalculateBaseFromCurrentSource();
+      }
+
+      const initPreset = TOTAL_PRESETS.standard;
+
+      const DEFAULT_STATE = {
+        activeTab: 'compare',
+        baseInputMode: 'calc', // 'calc' | 'preset'
+        commonPanelOpen: true,
+        activePreset: 'standard',
+        constellation: 'C1',
+        charLevel: 90,
+        weaponRefine: 1,
+        buffs: {
+          pruneC6: true,
+          nicoC2: true,
+          nicoSig: true,
+          durinSig: true
+        },
+        goblets: [
           {
-            label: mainLabel,
-            data: mainLineData,
-            borderColor: '#38bdf8',
-            backgroundColor: '#0f172a',
-            borderWidth: 3,
-            pointRadius: 5,
-            pointHoverRadius: 7,
-            pointBorderWidth: 2.5,
-            tension: 0
+            id: 'goblet-3',
+            name: '手持ち攻撃力%杯',
+            type: 'atk',
+            subCr: 10.6,
+            subCd: 20.0,
+            subAtk: 0
           },
           {
-            label: 'サブOP 1伸び目安（+6.6%）',
-            data: roll1LineData,
-            borderColor: 'rgba(148, 163, 184, 0.55)',
-            borderWidth: 1.5,
-            borderDash: [6, 6],
-            pointRadius: 0,
-            pointHoverRadius: 0,
-            fill: false
+            id: 'goblet-1',
+            name: '手持ち炎杯',
+            type: 'pyro',
+            subCr: 10.5,
+            subCd: 20.0,
+            subAtk: 5.0
           },
           {
-            label: 'サブOP 2伸び目安（+13.2%）',
-            data: roll2LineData,
-            borderColor: 'rgba(251, 191, 36, 0.6)',
-            borderWidth: 1.5,
-            borderDash: [6, 6],
-            pointRadius: 0,
-            pointHoverRadius: 0,
-            fill: false
+            id: 'goblet-2',
+            name: '手持ち炎元素杯その2',
+            type: 'pyro',
+            subCr: 10.1,
+            subCd: 15.6,
+            subAtk: 0
           }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: { color: '#cbd5e1', usePointStyle: true, padding: 14, font: { size: 11.5 } }
-          },
-          tooltip: {
-            backgroundColor: '#0f172a',
-            borderColor: '#334155',
-            borderWidth: 1,
-            titleColor: '#f8fafc',
-            bodyColor: '#e2e8f0',
-            callbacks: {
-              label: (context) => {
-                if (context.datasetIndex === 0) {
-                  const val = context.parsed.y;
-                  if (val <= 0) {
-                    return ' 現在の条件では攻撃力%杯がすでに上回っています（追加会心ダメ 0%〜）';
-                  }
-                  const rolls = (val / 6.6).toFixed(2);
-                  return ` 逆転に必要な実戦会心ダメ: +${val.toFixed(2)}%（サブOP 約 ${rolls} 伸び分）`;
-                }
-                return ` ${context.dataset.label}`;
-              }
+        ],
+        totalSource: {
+          ...initPreset,
+          gobletType: 'atk',
+          subCr: 10.6,
+          subCd: 20.0,
+          subAtk: 0
+        },
+        baseStats: calcNoGobletStats(
+          initPreset.totalAtk,
+          initPreset.totalCr,
+          initPreset.totalCd,
+          'atk',
+          10.6,
+          20.0,
+          0,
+          LEVEL_BASE_ATK[90]
+        )
+      };
+
+      function loadInitialState() {
+        try {
+          const saved =
+            localStorage.getItem(STORAGE_KEY) ||
+            localStorage.getItem('faruka_goblet_checker_v6_5') ||
+            localStorage.getItem('faruka_goblet_checker_v6_4');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && Array.isArray(parsed.goblets) && parsed.baseStats) {
+              const validTab = ['compare', 'chart', 'docs'].includes(parsed.activeTab)
+                ? parsed.activeTab
+                : 'compare';
+              const validMode = ['calc', 'preset'].includes(parsed.baseInputMode)
+                ? parsed.baseInputMode
+                : 'calc';
+              const validLevel = LEVEL_STEPS.includes(Number(parsed.charLevel)) ? Number(parsed.charLevel) : 90;
+              const validRefine = [1, 2, 3, 4, 5].includes(Number(parsed.weaponRefine)) ? Number(parsed.weaponRefine) : 1;
+              const sanitizedBase = {
+                atk: Math.max(0, Math.round(round1NonNeg(parsed.baseStats.atk))),
+                cr: round1NonNeg(parsed.baseStats.cr),
+                cd: round1NonNeg(parsed.baseStats.cd)
+              };
+              const sanitizedGoblets = parsed.goblets.map((g, idx) => ({
+                id: typeof g.id === 'string' && g.id ? g.id : `goblet-saved-${idx}`,
+                name: typeof g.name === 'string' ? g.name : '名称未設定',
+                type: g.type === 'atk' ? 'atk' : 'pyro',
+                subCr: round1NonNeg(g.subCr),
+                subCd: round1NonNeg(g.subCd),
+                subAtk: round1NonNeg(g.subAtk)
+              }));
+              const loaded = {
+                ...structuredClone(DEFAULT_STATE),
+                ...parsed,
+                activeTab: validTab,
+                baseInputMode: validMode,
+                charLevel: validLevel,
+                weaponRefine: validRefine,
+                baseStats: sanitizedBase,
+                goblets: sanitizedGoblets.length > 0 ? sanitizedGoblets : structuredClone(DEFAULT_STATE.goblets),
+                buffs: { ...structuredClone(DEFAULT_STATE.buffs), ...(parsed.buffs || {}) }
+              };
+              const firstGoblet = loaded.goblets[0];
+              loaded.totalSource = {
+                ...structuredClone(DEFAULT_STATE.totalSource),
+                ...(parsed.totalSource || {}),
+                gobletType: firstGoblet.type,
+                subCr: firstGoblet.subCr,
+                subCd: firstGoblet.subCd,
+                subAtk: firstGoblet.subAtk
+              };
+              return loaded;
             }
           }
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: '#94a3b8', font: { size: 11 } },
-            title: { display: true, text: 'キャラ詳細画面の会心ダメージ', color: '#94a3b8', font: { size: 12 } }
-          },
-          y: {
-            min: 0,
-            suggestedMax: 16,
-            grid: { color: 'rgba(148, 163, 184, 0.15)' },
-            ticks: {
-              color: '#94a3b8',
-              callback: (v) => `+${v}%`
-            },
-            title: { display: true, text: '必要会心ダメージ上昇量 (%)', color: '#94a3b8', font: { size: 12 } }
+        } catch (_) {}
+        return structuredClone(DEFAULT_STATE);
+      }
+
+      let state = loadInitialState();
+      let previousStateBeforeReset = null;
+      let chartInstance = null;
+      let toastTimer = null;
+      let flashTimer = null;
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showToast(msg, allowUndo = false) {
+        const el = document.getElementById('toastMessage');
+        const textEl = document.getElementById('toastText');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        if (!el || !textEl || !undoBtn) return;
+
+        textEl.textContent = msg;
+        undoBtn.classList.toggle('hidden', !allowUndo);
+        el.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+        el.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+          el.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+          previousStateBeforeReset = null;
+        }, allowUndo ? 4500 : 1700);
+      }
+
+      function triggerRealtimeFlash() {
+        const summary = document.getElementById('derivedBaseSummary');
+        clearTimeout(flashTimer);
+        if (!summary) return;
+        summary.classList.add('border-[#247B8C]', 'text-[#1D6675]', 'bg-[#DFEFF2]');
+        flashTimer = setTimeout(() => {
+          summary.classList.remove('border-[#247B8C]', 'text-[#1D6675]', 'bg-[#DFEFF2]');
+        }, 350);
+      }
+
+      function updateDerivedBaseSummary() {
+        const el = document.getElementById('derivedBaseSummary');
+        if (!el) return;
+        const b = state.baseStats;
+        el.textContent = `杯なし基準 (Lv.${state.charLevel}): 攻 ${Math.round(b.atk)} / 率 ${Number(b.cr).toFixed(1)}% / ダメ ${Number(b.cd).toFixed(1)}%`;
+
+        const baseGoblet = getBaseGoblet(state);
+        const typeBadge = document.getElementById('syncGobletTypeBadge');
+        const detailText = document.getElementById('syncGobletDetailText');
+        if (typeBadge) {
+          const isPyro = baseGoblet.type === 'pyro';
+          typeBadge.textContent = isPyro ? '炎元素 46.6%' : '攻撃力% 46.6%';
+          typeBadge.className = isPyro
+            ? 'px-1.5 py-0.5 rounded font-bold bg-[#FBECE9] text-[#C94A3D] shrink-0'
+            : 'px-1.5 py-0.5 rounded font-bold bg-[#DFEFF2] text-[#247B8C] shrink-0';
+        }
+        if (detailText) {
+          detailText.textContent =
+            `差引：率 ${round1NonNeg(baseGoblet.subCr).toFixed(1)}% / ` +
+            `ダメ ${round1NonNeg(baseGoblet.subCd).toFixed(1)}% / 攻 ${round1NonNeg(baseGoblet.subAtk).toFixed(1)}%`;
+        }
+      }
+
+      function syncBaseInputModeUI() {
+        const isCalc = state.baseInputMode !== 'preset';
+        document.querySelectorAll('.base-mode-btn').forEach((btn) => {
+          const active = btn.dataset.baseMode === (isCalc ? 'calc' : 'preset');
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'base-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 bg-[#247B8C] text-white shadow-2xs'
+            : 'base-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 text-[#5A6B7C] hover:text-[#1E2936] hover:bg-[#F7F9FA]/70';
+        });
+
+        const calcPanel = document.getElementById('baseModePanel-calc');
+        const presetPanel = document.getElementById('baseModePanel-preset');
+        if (calcPanel) calcPanel.classList.toggle('hidden', !isCalc);
+        if (presetPanel) presetPanel.classList.toggle('hidden', isCalc);
+      }
+
+      function getBuffTotals() {
+        const weapon = getCurrentWeaponBuff(state.weaponRefine);
+        const atkPct = FIXED_ATK_BUFF + (state.buffs.durinSig ? 0.28 : 0);
+        const flatAtk =
+          FIXED_FLAT_ATK_BUFF +
+          (state.buffs.pruneC6 ? 350 : 0) +
+          (state.buffs.nicoC2 ? 300 : 0);
+        const dmgPct = FIXED_DMG_BUFF + weapon.totalDmgPct + (state.buffs.nicoSig ? 0.26 : 0);
+        const weaponCdPct = weapon.totalCdPct;
+        return { atkPct, flatAtk, dmgPct, weaponCdPct };
+      }
+
+      function evaluateBuild(goblet, baseStats, cInfo, buffs, baseAtk) {
+        const subCr = round1NonNeg(goblet.subCr);
+        const subCd = round1NonNeg(goblet.subCd);
+        const subAtkPct = round1NonNeg(goblet.subAtk) / 100;
+
+        const mainAtkPct = goblet.type === 'atk' ? GOBLET_MAIN_ATK_PCT : 0;
+        const mainPyroPct = goblet.type === 'pyro' ? GOBLET_MAIN_PYRO_PCT : 0;
+
+        const finalAtk =
+          baseStats.atk +
+          baseAtk * (mainAtkPct + subAtkPct + buffs.atkPct) +
+          buffs.flatAtk;
+
+        const rawCombatCrPct = baseStats.cr + subCr + WIND_SET_CR_BUFF;
+        const isCrCapped = rawCombatCrPct >= 100;
+        const combatCrPct = Math.min(100, Math.max(0, rawCombatCrPct));
+        const combatCdPct = Math.max(0, baseStats.cd + subCd + buffs.weaponCdPct);
+
+        const effCr = combatCrPct / 100;
+        const effCd = combatCdPct / 100;
+        const critMult = 1 + effCr * effCd;
+
+        const pyroMult = 1 + buffs.dmgPct + mainPyroPct;
+        const anemoMult = 1 + buffs.dmgPct;
+        const dmgMult = pyroMult * cInfo.pyro + anemoMult * cInfo.anemo;
+
+        const expectedScore = finalAtk * critMult * dmgMult;
+        const cvScore = subCr * 2 + subCd;
+
+        return {
+          ...goblet,
+          subCr,
+          subCd,
+          subAtkPct: subAtkPct * 100,
+          finalAtk,
+          combatCrPct,
+          isCrCapped,
+          combatCdPct,
+          effCr,
+          effCd,
+          dmgMult,
+          expectedScore,
+          cvScore
+        };
+      }
+
+      function syncTabsAndCommonPanel() {
+        document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          btn.className = isActive
+            ? 'main-tab-btn rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 bg-[#247B8C] text-white shadow-xs ring-1 ring-[#3EE6D0]/40'
+            : 'main-tab-btn rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 bg-[#1A2D3D]/60 text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1A2D3D]';
+        });
+
+        ['compare', 'chart', 'docs'].forEach((tabKey) => {
+          const panel = document.getElementById(`tabPanel-${tabKey}`);
+          if (!panel) return;
+          if (tabKey === state.activeTab) {
+            panel.classList.remove('hidden');
+          } else {
+            panel.classList.add('hidden');
+          }
+        });
+
+        const bodyEl = document.getElementById('commonPanelBody');
+        const toggleBtn = document.getElementById('toggleCommonPanelBtn');
+        if (bodyEl && toggleBtn) {
+          if (state.commonPanelOpen) {
+            bodyEl.classList.remove('hidden');
+            toggleBtn.textContent = '設定を折りたたむ ▲';
+            toggleBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            bodyEl.classList.add('hidden');
+            toggleBtn.textContent = '設定を開く ▼';
+            toggleBtn.setAttribute('aria-expanded', 'false');
           }
         }
       }
-    });
-  }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    syncGobletBreakEvenChart();
-    setTimeout(syncGobletBreakEvenChart, 150);
-  });
+      function syncHeaderAndButtons() {
+        const buffs = getBuffTotals();
+        const baseAtk = getCurrentBaseAtk(state.charLevel);
+        const weapon = getCurrentWeaponBuff(state.weaponRefine);
+        const cInfo = CONSTELLATION_RATIOS[state.constellation] || CONSTELLATION_RATIOS.C0;
 
-  document.addEventListener('input', () => setTimeout(syncGobletBreakEvenChart, 30));
-  document.addEventListener('change', () => setTimeout(syncGobletBreakEvenChart, 30));
-  document.addEventListener('click', () => setTimeout(syncGobletBreakEvenChart, 60));
-})();
-</script>
+        const buffEl = document.getElementById('activeBuffSummary');
+        if (buffEl) {
+          buffEl.textContent =
+            `Lv.${state.charLevel} / ${weapon.label} | ` +
+            `攻撃+${Math.round(buffs.atkPct * 100)}% / 実数+${buffs.flatAtk} / ダメ+${Math.round(buffs.dmgPct * 100)}%`;
+        }
+
+        const commonSummary = document.getElementById('commonEnvSummaryText');
+        if (commonSummary) {
+          commonSummary.textContent = `Lv.${state.charLevel} (基礎${baseAtk}) / ${cInfo.label} / 狼の武勲詩 ${weapon.label}`;
+        }
+
+        const sliderIdx = Math.max(0, LEVEL_STEPS.indexOf(state.charLevel));
+        const sliderEl = document.getElementById('charLevelSlider');
+        if (sliderEl) sliderEl.value = String(sliderIdx);
+
+        const lvlBadge = document.getElementById('charLevelBadge');
+        if (lvlBadge) lvlBadge.textContent = `Lv.${state.charLevel}`;
+
+        const baseAtkHint = document.getElementById('baseAtkHint');
+        if (baseAtkHint) baseAtkHint.textContent = `基礎ATK: ${baseAtk}`;
+
+        const refineSlider = document.getElementById('weaponRefineSlider');
+        if (refineSlider) refineSlider.value = String(state.weaponRefine);
+
+        const refineBadge = document.getElementById('weaponRefineBadge');
+        if (refineBadge) refineBadge.textContent = weapon.label;
+
+        const weaponHint = document.getElementById('weaponBuffHint');
+        if (weaponHint) {
+          weaponHint.textContent = `4層: ダメ/会心ダメ+${weapon.totalCdPct.toFixed(1)}%`;
+        }
+
+        document.querySelectorAll('.const-btn').forEach((btn) => {
+          const active = btn.dataset.const === state.constellation;
+          btn.className = active
+            ? 'const-btn rounded-xl border border-[#247B8C] bg-[#DFEFF2] text-[#1D6675] p-2.5 text-left transition cursor-pointer flex flex-col justify-center'
+            : 'const-btn rounded-xl border border-[#CBD5DF] bg-[#EEF2F5] text-[#1E2936] hover:border-[#247B8C]/60 p-2.5 text-left transition cursor-pointer flex flex-col justify-center';
+          const sub = btn.querySelector('.const-sub');
+          if (sub) {
+            sub.className = active
+              ? 'const-sub text-[10px] text-[#247B8C] font-mono mt-0.5 leading-tight'
+              : 'const-sub text-[10px] text-[#5A6B7C] font-mono mt-0.5 leading-tight';
+          }
+        });
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          const active = btn.dataset.preset === state.activePreset;
+          btn.className = active
+            ? 'preset-btn rounded-lg border border-[#247B8C] bg-[#DFEFF2] px-2 py-2 text-left transition cursor-pointer'
+            : 'preset-btn rounded-lg border border-[#CBD5DF] bg-[#F7F9FA] hover:border-[#247B8C]/60 px-2 py-2 text-left transition cursor-pointer';
+          const sub = btn.querySelector('.preset-sub');
+          if (sub) {
+            sub.className = active
+              ? 'preset-sub text-[10px] text-[#1D6675] font-mono mt-0.5 leading-tight'
+              : 'preset-sub text-[10px] text-[#5A6B7C] font-mono mt-0.5 leading-tight';
+          }
+        });
+
+        document.getElementById('buffPruneC6').checked = state.buffs.pruneC6;
+        document.getElementById('buffNicoC2').checked = state.buffs.nicoC2;
+        document.getElementById('buffNicoSig').checked = state.buffs.nicoSig;
+        document.getElementById('buffDurinSig').checked = state.buffs.durinSig;
+
+        syncBaseInputModeUI();
+        updateDerivedBaseSummary();
+      }
+
+      // 改善案2：短縮ラベル「🔥 炎元素 46.6% ⇄」と1行ヘッダー・アイコン＋短いラベル整理
+      function renderGobletCardHtml(g, { isBaseSlot, canDelete }) {
+        const isPyro = g.type === 'pyro';
+        const cv = (round1NonNeg(g.subCr) * 2 + round1NonNeg(g.subCd)).toFixed(1);
+
+        const wrapperClass = isBaseSlot
+          ? 'rounded-xl border-2 border-[#247B8C] bg-gradient-to-br from-[#F7F9FA] via-[#F7F9FA] to-[#DFEFF2]/55 p-3 space-y-2 shadow-2xs'
+          : 'rounded-xl border border-[#DCE3EA] bg-[#EEF2F5] p-3 space-y-2';
+
+        return `
+          <div class="${wrapperClass}" data-goblet-card="${g.id}">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${
+                  isBaseSlot
+                    ? `<span class="px-2 py-0.5 rounded-md bg-[#247B8C] text-white text-[10px] font-bold shrink-0">📌 基準杯</span>`
+                    : `<button
+                        type="button"
+                        data-promote-id="${g.id}"
+                        class="px-2 py-1 rounded-md bg-[#F7F9FA] hover:bg-[#DFEFF2] border border-[#9CCAD3] hover:border-[#247B8C] text-[11px] font-bold text-[#1D6675] transition cursor-pointer shrink-0"
+                      >
+                        ⬆ 基準
+                      </button>`
+                }
+                <button
+                  type="button"
+                  data-toggle-type="${g.id}"
+                  class="px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer transition whitespace-nowrap shrink-0 ${
+                    isPyro
+                      ? 'border-[#E5A9A2] bg-[#FBECE9] text-[#C94A3D] hover:bg-[#F7DDD8]'
+                      : 'border-[#9CCAD3] bg-[#DFEFF2] text-[#247B8C] hover:bg-[#D0E7EC]'
+                  }"
+                >
+                  ${isPyro ? '🔥 炎元素 46.6% ⇄' : '⚔️ 攻撃力% 46.6% ⇄'}
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <span data-card-cv="${g.id}" class="text-[11px] font-mono font-semibold text-[#1E2936] bg-[#F7F9FA] border border-[#CBD5DF] px-1.5 py-0.5 rounded whitespace-nowrap">
+                  CV ${cv}
+                </span>
+                <button
+                  type="button"
+                  data-duplicate-id="${g.id}"
+                  title="複製"
+                  class="px-1.5 py-1 rounded-md bg-[#F7F9FA] hover:bg-[#DFEFF2] border border-[#CBD5DF] hover:border-[#247B8C] text-[11px] font-semibold text-[#247B8C] transition cursor-pointer whitespace-nowrap"
+                >
+                  📋 複製
+                </button>
+                ${
+                  canDelete
+                    ? `<button
+                        type="button"
+                        data-delete-id="${g.id}"
+                        title="削除"
+                        class="px-1.5 py-1 rounded-md bg-[#F7F9FA] hover:bg-[#FBECE9] border border-[#CBD5DF] hover:border-[#E5A9A2] text-[11px] text-[#5A6B7C] hover:text-[#C94A3D] transition cursor-pointer whitespace-nowrap"
+                      >
+                        🗑 削除
+                      </button>`
+                    : `<span
+                        title="基準杯は削除できません。別の杯を基準にしてから削除してください。"
+                        class="px-1.5 py-1 rounded-md bg-[#EEF2F5] border border-[#CBD5DF]/70 text-[10px] text-[#7B8B9A] select-none whitespace-nowrap"
+                      >
+                        📌 固定
+                      </span>`
+                }
+              </div>
+            </div>
+
+            <input
+              type="text"
+              aria-label="杯の名称"
+              data-edit-name="${g.id}"
+              value="${escapeAttr(g.name)}"
+              placeholder="杯の名称"
+              class="w-full rounded-lg bg-[#FFFFFF] border border-[#CBD5DF] focus:border-[#247B8C] focus:outline-none px-2.5 py-1 text-xs font-semibold text-[#1E2936]"
+            />
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="subCr-${g.id}" class="block text-[10px] text-[#5A6B7C] mb-0.5">会心率 %</label>
+                <input
+                  id="subCr-${g.id}"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  data-edit-id="${g.id}"
+                  data-field="subCr"
+                  value="${round1NonNeg(g.subCr)}"
+                  class="w-full rounded-lg bg-[#FFFFFF] border border-[#CBD5DF] focus:border-[#247B8C] focus:outline-none px-2 py-1 text-xs font-mono text-[#1E2936]"
+                />
+              </div>
+              <div>
+                <label for="subCd-${g.id}" class="block text-[10px] text-[#5A6B7C] mb-0.5">会心ダメ %</label>
+                <input
+                  id="subCd-${g.id}"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  data-edit-id="${g.id}"
+                  data-field="subCd"
+                  value="${round1NonNeg(g.subCd)}"
+                  class="w-full rounded-lg bg-[#FFFFFF] border border-[#CBD5DF] focus:border-[#247B8C] focus:outline-none px-2 py-1 text-xs font-mono text-[#1E2936]"
+                />
+              </div>
+              <div>
+                <label for="subAtk-${g.id}" class="block text-[10px] text-[#5A6B7C] mb-0.5">攻撃力 %</label>
+                <input
+                  id="subAtk-${g.id}"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  data-edit-id="${g.id}"
+                  data-field="subAtk"
+                  value="${round1NonNeg(g.subAtk)}"
+                  class="w-full rounded-lg bg-[#FFFFFF] border border-[#CBD5DF] focus:border-[#247B8C] focus:outline-none px-2 py-1 text-xs font-mono text-[#1E2936]"
+                />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderGobletList() {
+        document.getElementById('gobletCount').textContent = String(state.goblets.length);
+        const slotEl = document.getElementById('baseGobletSlotContainer');
+        const listEl = document.getElementById('gobletListContainer');
+        const candidateCountEl = document.getElementById('candidateGobletCount');
+
+        if (state.goblets.length === 0) {
+          if (slotEl) slotEl.innerHTML = '';
+          if (candidateCountEl) candidateCountEl.textContent = '0';
+          listEl.innerHTML =
+            '<div class="rounded-xl border border-dashed border-[#CBD5DF] bg-[#EEF2F5]/60 p-6 text-center text-xs text-[#5A6B7C]">杯がありません。「+ 新しい杯を追加」から追加してください。</div>';
+          return;
+        }
+
+        const baseGoblet = state.goblets[0];
+        const candidates = state.goblets.slice(1);
+        if (candidateCountEl) candidateCountEl.textContent = String(candidates.length);
+
+        if (slotEl) {
+          slotEl.innerHTML = renderGobletCardHtml(baseGoblet, {
+            isBaseSlot: true,
+            canDelete: candidates.length > 0
+          });
+        }
+
+        if (candidates.length === 0) {
+          listEl.innerHTML =
+            '<div class="rounded-xl border border-dashed border-[#CBD5DF] bg-[#EEF2F5]/60 p-4 text-center text-xs text-[#5A6B7C]">比較候補はありません。「+ 新しい杯を追加」または基準杯の「📋 複製」から候補を追加できます。</div>';
+          return;
+        }
+
+        listEl.innerHTML = candidates
+          .map((g) =>
+            renderGobletCardHtml(g, {
+              isBaseSlot: false,
+              canDelete: true
+            })
+          )
+          .join('');
+      }
+
+      function syncSingleCardCvBadge(goblet) {
+        const badge = document.querySelector(`[data-card-cv="${goblet.id}"]`);
+        if (!badge) return;
+        const cv = (round1NonNeg(goblet.subCr) * 2 + round1NonNeg(goblet.subCd)).toFixed(1);
+        badge.textContent = `CV ${cv}`;
+      }
+
+      function renderRanking() {
+        const cInfo = CONSTELLATION_RATIOS[state.constellation] || CONSTELLATION_RATIOS.C0;
+        const buffs = getBuffTotals();
+        const baseAtk = getCurrentBaseAtk(state.charLevel);
+        const baseGobletId = state.goblets.length > 0 ? state.goblets[0].id : null;
+
+        const evaluated = state.goblets
+          .map((g) => evaluateBuild(g, state.baseStats, cInfo, buffs, baseAtk))
+          .sort((a, b) => b.expectedScore - a.expectedScore);
+
+        const rankContainer = document.getElementById('buildListContainer');
+        if (evaluated.length === 0) {
+          rankContainer.innerHTML =
+            '<div class="rounded-xl border border-[#CBD5DF] bg-[#EEF2F5] p-6 text-center text-xs text-[#5A6B7C]">評価対象の杯がありません。左の「+ 新しい杯を追加」から登録してください。</div>';
+          return;
+        }
+
+        const topScore = evaluated[0].expectedScore;
+        rankContainer.innerHTML = evaluated
+          .map((item, idx) => {
+            const rank = idx + 1;
+            const isFirst = rank === 1;
+            const isPyro = item.type === 'pyro';
+            const isCurrentBase = item.id === baseGobletId;
+            const diffPct = isFirst || topScore <= 0 ? 0 : ((item.expectedScore - topScore) / topScore) * 100;
+
+            let reversalText = '現在の最適ビルド（1位）';
+            if (!isFirst) {
+              const denom = item.finalAtk * item.dmgMult * Math.max(0.01, item.effCr);
+              if (denom > 0 && topScore > item.expectedScore) {
+                const neededCdPct = ((topScore - item.expectedScore) / denom) * 100;
+                const rolls = neededCdPct / ONE_ROLL_CD_AVG;
+                reversalText = `1位逆転目安：あと会心ダメ +${neededCdPct.toFixed(1)}%（約 ${rolls.toFixed(1)} 伸び）`;
+              } else {
+                reversalText = '逆転目安：算出不可';
+              }
+            }
+
+            return `
+              <div class="rounded-xl border p-4 space-y-2.5 ${
+                isFirst
+                  ? 'border-[#D6AD5C] bg-gradient-to-br from-[#F7F9FA] via-[#F7F9FA] to-[#F9F3E6] shadow-xs'
+                  : 'border-[#DCE3EA] bg-[#EEF2F5]'
+              }">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-xs font-bold font-mono ${
+                      isFirst ? 'bg-[#D6AD5C] text-[#1E2936]' : 'bg-[#DCE3EA] text-[#1E2936]'
+                    }">
+                      #${rank}
+                    </span>
+                    ${
+                      isCurrentBase
+                        ? `<span class="px-2 py-0.5 rounded-md bg-[#247B8C] text-white text-[10px] font-bold">📌 基準杯</span>`
+                        : ''
+                    }
+                    <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${
+                      isPyro
+                        ? 'bg-[#FBECE9] border-[#E5A9A2] text-[#C94A3D]'
+                        : 'bg-[#DFEFF2] border-[#9CCAD3] text-[#247B8C]'
+                    }">
+                      ${isPyro ? '🔥 炎元素 46.6%' : '⚔️ 攻撃力% 46.6%'}
+                    </span>
+                    <span class="text-sm font-bold text-[#1E2936]">${escapeHtml(item.name || '名称未設定')}</span>
+                  </div>
+
+                  <div class="text-right">
+                    <div class="text-sm font-bold font-mono text-[#1E2936]">
+                      ${Math.round(item.expectedScore).toLocaleString()}
+                    </div>
+                    <div class="text-[11px] font-mono ${isFirst ? 'font-bold text-[#9A7328]' : 'text-[#5A6B7C]'}">
+                      ${isFirst ? '1位基準（100.0%）' : `${diffPct.toFixed(2)}%`}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pt-1.5 border-t border-[#CBD5DF]/80 text-[11px]">
+                  <div class="text-[#5A6B7C]">
+                    <span class="text-[#1E2936] font-semibold">
+                      率 ${item.subCr.toFixed(1)}% / ダメ ${item.subCd.toFixed(1)}% / 攻 ${item.subAtkPct.toFixed(1)}%
+                    </span>
+                    <span class="ml-2 font-mono text-[#7B8B9A]">
+                      (CV ${item.cvScore.toFixed(1)} / 実戦ATK ${Math.round(item.finalAtk).toLocaleString()} / 率${item.combatCrPct.toFixed(1)}%${item.isCrCapped ? '上限' : ''} / ダメ${item.combatCdPct.toFixed(1)}%)
+                    </span>
+                  </div>
+                  <div class="font-semibold ${isFirst ? 'text-[#9A7328]' : 'text-[#247B8C]'}">
+                    ${reversalText}
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderBreakEvenChart() {
+        const canvas = document.getElementById('gobletBreakEvenChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const cInfo = CONSTELLATION_RATIOS[state.constellation] || CONSTELLATION_RATIOS.C0;
+        const buffs = getBuffTotals();
+        const baseAtk = getCurrentBaseAtk(state.charLevel);
+        const weapon = getCurrentWeaponBuff(state.weaponRefine);
+        const baseGoblet = getBaseGoblet(state);
+        const noGobletAtk = Math.max(0, round1NonNeg(state.baseStats.atk));
+        const baseGobletSubCr = round1NonNeg(baseGoblet.subCr);
+        const rawCombatCrPct = round1NonNeg(state.baseStats.cr) + baseGobletSubCr + WIND_SET_CR_BUFF;
+        const assumedCombatCr = Math.min(1.0, Math.max(0.01, rawCombatCrPct / 100));
+        const baseGobletLabel = baseGoblet.type === 'pyro' ? '基準:炎杯' : '基準:攻%杯';
+
+        const badge = document.getElementById('chartEnvBadge');
+        if (badge) {
+          badge.textContent =
+            `Lv.${state.charLevel}・${cInfo.label}・${weapon.label}・${baseGobletLabel} / ` +
+            `攻+${Math.round(buffs.atkPct * 100)}% / 実数+${buffs.flatAtk} / ` +
+            `ダメ+${Math.round(buffs.dmgPct * 100)}% / 杯なしATK ${Math.round(noGobletAtk)} / 率${(assumedCombatCr * 100).toFixed(1)}%`;
+        }
+
+        const combatCdList = [240, 250, 260, 270, 280, 290, 300];
+        const labels = combatCdList.map((v) => `実戦CD ${v}%`);
+
+        const atkCupAtk =
+          noGobletAtk +
+          baseAtk * (GOBLET_MAIN_ATK_PCT + buffs.atkPct) +
+          buffs.flatAtk;
+
+        const pyroCupAtkWithSub =
+          noGobletAtk +
+          baseAtk * (ONE_ROLL_ATK_AVG / 100 + buffs.atkPct) +
+          buffs.flatAtk;
+
+        const pyroCupAtkEqualSub =
+          noGobletAtk +
+          baseAtk * buffs.atkPct +
+          buffs.flatAtk;
+
+        const pyroCupMult =
+          (1 + buffs.dmgPct + GOBLET_MAIN_PYRO_PCT) * cInfo.pyro +
+          (1 + buffs.dmgPct) * cInfo.anemo;
+        const atkCupMult = 1 + buffs.dmgPct;
+
+        const curveWithSub = combatCdList.map((cdPct) => {
+          const critFactor = 1 + assumedCombatCr * (cdPct / 100);
+          const atkScore = atkCupAtk * atkCupMult * critFactor;
+          const pyroScore = pyroCupAtkWithSub * pyroCupMult * critFactor;
+          if (atkScore >= pyroScore) return 0;
+          const neededDeltaCd = (pyroScore - atkScore) / (atkCupAtk * atkCupMult * assumedCombatCr);
+          return Number(Math.max(0, neededDeltaCd * 100).toFixed(1));
+        });
+
+        const curveEqualSub = combatCdList.map((cdPct) => {
+          const critFactor = 1 + assumedCombatCr * (cdPct / 100);
+          const atkScore = atkCupAtk * atkCupMult * critFactor;
+          const pyroScore = pyroCupAtkEqualSub * pyroCupMult * critFactor;
+          if (atkScore >= pyroScore) return 0;
+          const neededDeltaCd = (pyroScore - atkScore) / (atkCupAtk * atkCupMult * assumedCombatCr);
+          return Number(Math.max(0, neededDeltaCd * 100).toFixed(1));
+        });
+
+        const ctx = canvas.getContext('2d');
+        if (chartInstance) {
+          chartInstance.destroy();
+        }
+
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '炎杯(攻+5%)',
+                data: curveWithSub,
+                borderColor: '#247B8C',
+                backgroundColor: 'rgba(36, 123, 140, 0.14)',
+                borderWidth: 2.5,
+                pointRadius: 4.5,
+                pointHoverRadius: 7,
+                pointHitRadius: 18,
+                tension: 0.25
+              },
+              {
+                label: '同条件(攻+0%同士)',
+                data: curveEqualSub,
+                borderColor: '#C6973E',
+                backgroundColor: 'rgba(198, 151, 62, 0.16)',
+                borderWidth: 2.5,
+                pointRadius: 4.5,
+                pointHoverRadius: 7,
+                pointHitRadius: 18,
+                tension: 0.25
+              },
+              {
+                label: '1伸び基準線 (+6.6%)',
+                data: combatCdList.map(() => ONE_ROLL_CD_AVG),
+                borderColor: 'rgba(148, 163, 184, 0.65)',
+                borderWidth: 1.5,
+                borderDash: [5, 5],
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                pointHitRadius: 0
+              },
+              {
+                label: '2伸び基準線 (+13.2%)',
+                data: combatCdList.map(() => ONE_ROLL_CD_AVG * 2),
+                borderColor: 'rgba(214, 173, 92, 0.75)',
+                borderWidth: 1.5,
+                borderDash: [5, 5],
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                pointHitRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+              padding: {
+                bottom: 6
+              }
+            },
+            interaction: {
+              mode: 'nearest',
+              axis: 'xy',
+              intersect: true
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1E2936',
+                borderColor: '#CBD5DF',
+                borderWidth: 1,
+                padding: { x: 10, y: 7 },
+                displayColors: false,
+                bodyFont: { size: 12, weight: 'bold' },
+                bodyColor: '#F7F9FA',
+                filter: (item) => item.datasetIndex < 2,
+                callbacks: {
+                  title: () => '',
+                  label: (context) => {
+                    const val = Number(context.parsed.y || 0);
+                    if (val <= 0) {
+                      return `${context.dataset.label}: 逆転済み`;
+                    }
+                    return `${context.dataset.label}: 会心ダメ +${val.toFixed(1)}%`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: '#5A6B7C', font: { size: 11 } },
+                grid: { color: 'rgba(203, 213, 223, 0.6)' }
+              },
+              y: {
+                min: 0,
+                suggestedMax: 18,
+                ticks: {
+                  stepSize: 2,
+                  color: '#5A6B7C',
+                  font: { size: 11 },
+                  callback: (v) => `+${v}%`
+                },
+                grid: { color: 'rgba(203, 213, 223, 0.6)' }
+              }
+            }
+          }
+        });
+      }
+
+      function renderAll(shouldPersist = true) {
+        if (shouldPersist) persistState();
+        syncTabsAndCommonPanel();
+        syncHeaderAndButtons();
+        renderGobletList();
+        renderRanking();
+        renderBreakEvenChart();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      function syncConvertInputsFromState() {
+        const s = state.totalSource || initPreset;
+        document.getElementById('convTotalAtk').value = Math.round(round1NonNeg(s.totalAtk));
+        document.getElementById('convTotalCr').value = s.totalCr ?? initPreset.totalCr;
+        document.getElementById('convTotalCd').value = s.totalCd ?? initPreset.totalCd;
+      }
+
+      function applyRealtimeTotalInputs(isFinalChange = false) {
+        const baseGoblet = getBaseGoblet(state);
+        const atkEl = document.getElementById('convTotalAtk');
+        const crEl = document.getElementById('convTotalCr');
+        const cdEl = document.getElementById('convTotalCd');
+
+        const atkVal = parseFloat(atkEl.value);
+        const crVal = parseFloat(crEl.value);
+        const cdVal = parseFloat(cdEl.value);
+
+        if (isFinalChange) {
+          atkEl.value = String(Math.round(round1NonNeg(atkVal)));
+          crEl.value = String(round1NonNeg(crVal));
+          cdEl.value = String(round1NonNeg(cdVal));
+        }
+
+        state.activePreset = null;
+        state.totalSource = {
+          totalAtk: Number.isFinite(atkVal) && atkVal >= 0 ? round1NonNeg(atkVal) : round1NonNeg(state.totalSource.totalAtk),
+          totalCr: Number.isFinite(crVal) && crVal >= 0 ? round1NonNeg(crVal) : round1NonNeg(state.totalSource.totalCr),
+          totalCd: Number.isFinite(cdVal) && cdVal >= 0 ? round1NonNeg(cdVal) : round1NonNeg(state.totalSource.totalCd),
+          gobletType: baseGoblet.type,
+          subCr: round1NonNeg(baseGoblet.subCr),
+          subCd: round1NonNeg(baseGoblet.subCd),
+          subAtk: round1NonNeg(baseGoblet.subAtk)
+        };
+
+        recalculateBaseFromCurrentSource();
+        persistState();
+        syncHeaderAndButtons();
+        renderRanking();
+        renderBreakEvenChart();
+        triggerRealtimeFlash();
+      }
+
+      function handleGobletCardAction(e) {
+        const promoteBtn = e.target.closest('[data-promote-id]');
+        if (promoteBtn) {
+          const targetId = promoteBtn.dataset.promoteId;
+          const idx = state.goblets.findIndex((g) => g.id === targetId);
+          if (idx > 0) {
+            const prevBase = state.goblets[0];
+            const promoted = state.goblets[idx];
+            state.goblets.splice(idx, 1);
+            state.goblets.unshift(promoted);
+
+            if (prevBase.type !== promoted.type) {
+              applyBaseGobletMainAutoCorrection(prevBase.type, promoted.type);
+              syncConvertInputsFromState();
+            } else {
+              recalculateBaseFromCurrentSource();
+            }
+
+            renderAll();
+            showToast(`「${promoted.name || '名称未設定'}」を基準杯にセットしました`);
+          }
+          return;
+        }
+
+        const dupBtn = e.target.closest('[data-duplicate-id]');
+        if (dupBtn) {
+          const idx = state.goblets.findIndex((g) => g.id === dupBtn.dataset.duplicateId);
+          if (idx !== -1) {
+            const orig = state.goblets[idx];
+            const copy = {
+              ...orig,
+              id: 'goblet-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+              name: `${orig.name}（コピー）`
+            };
+            state.goblets.splice(idx + 1, 0, copy);
+            renderAll();
+            showToast(`「${orig.name}」を複製しました`);
+          }
+          return;
+        }
+
+        const toggleBtn = e.target.closest('[data-toggle-type]');
+        if (toggleBtn) {
+          const targetId = toggleBtn.dataset.toggleType;
+          const idx = state.goblets.findIndex((g) => g.id === targetId);
+          if (idx !== -1) {
+            const target = state.goblets[idx];
+            const prevType = target.type;
+            const nextType = prevType === 'pyro' ? 'atk' : 'pyro';
+            target.type = nextType;
+
+            if (idx === 0) {
+              applyBaseGobletMainAutoCorrection(prevType, nextType);
+              syncConvertInputsFromState();
+              renderAll();
+              const deltaAtk = Math.round(getCurrentBaseAtk(state.charLevel) * GOBLET_MAIN_ATK_PCT);
+              const dirText = nextType === 'pyro' ? `詳細ATK -${deltaAtk} 補正` : `詳細ATK +${deltaAtk} 補正`;
+              showToast(`基準杯を${nextType === 'pyro' ? '炎元素 46.6%' : '攻撃力% 46.6%'}に変更（${dirText}）`);
+            } else {
+              renderAll();
+            }
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          const targetId = delBtn.dataset.deleteId;
+          const idx = state.goblets.findIndex((g) => g.id === targetId);
+          if (idx === 0) {
+            showToast('基準杯は削除できません。他の杯を基準にしてから削除してください。');
+            return;
+          }
+          if (idx > 0) {
+            state.goblets.splice(idx, 1);
+            renderAll();
+            showToast('杯を削除しました');
+          }
+        }
+      }
+
+      function handleGobletCardInput(e) {
+        const editNameId = e.target.dataset.editName;
+        if (editNameId) {
+          const idx = state.goblets.findIndex((g) => g.id === editNameId);
+          if (idx !== -1) {
+            state.goblets[idx].name = e.target.value;
+            persistState();
+            renderRanking();
+          }
+          return;
+        }
+
+        const editId = e.target.dataset.editId;
+        const field = e.target.dataset.field;
+        if (editId && field) {
+          const idx = state.goblets.findIndex((g) => g.id === editId);
+          if (idx !== -1) {
+            const raw = parseFloat(e.target.value);
+            if (Number.isFinite(raw) && raw >= 0) {
+              state.goblets[idx][field] = round1NonNeg(raw);
+              if (idx === 0) {
+                recalculateBaseFromCurrentSource();
+                persistState();
+                syncSingleCardCvBadge(state.goblets[idx]);
+                updateDerivedBaseSummary();
+                renderRanking();
+                renderBreakEvenChart();
+              } else {
+                persistState();
+                syncSingleCardCvBadge(state.goblets[idx]);
+                renderRanking();
+              }
+            }
+          }
+        }
+      }
+
+      function handleGobletCardChange(e) {
+        const editId = e.target.dataset.editId;
+        const field = e.target.dataset.field;
+        if (editId && field) {
+          const idx = state.goblets.findIndex((g) => g.id === editId);
+          if (idx !== -1) {
+            const cleaned = round1NonNeg(e.target.value);
+            e.target.value = String(cleaned);
+            state.goblets[idx][field] = cleaned;
+            if (idx === 0) {
+              recalculateBaseFromCurrentSource();
+            }
+            renderAll();
+          }
+        }
+      }
+
+      function bindEvents() {
+        // 下部3タブ切り替え
+        document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextTab = btn.dataset.tab;
+            if (['compare', 'chart', 'docs'].includes(nextTab) && state.activeTab !== nextTab) {
+              state.activeTab = nextTab;
+              persistState();
+              syncTabsAndCommonPanel();
+              if (nextTab === 'chart') {
+                renderBreakEvenChart();
+              }
+            }
+          });
+        });
+
+        // Aカラム 2モード切替（ステータス逆算 / 目安プリセット）
+        document.querySelectorAll('.base-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextMode = btn.dataset.baseMode;
+            if (['calc', 'preset'].includes(nextMode) && state.baseInputMode !== nextMode) {
+              state.baseInputMode = nextMode;
+              persistState();
+              syncBaseInputModeUI();
+            }
+          });
+        });
+
+        // スマホ・タブレット用：共通前提パネル開閉
+        const toggleCommonBtn = document.getElementById('toggleCommonPanelBtn');
+        if (toggleCommonBtn) {
+          toggleCommonBtn.addEventListener('click', () => {
+            state.commonPanelOpen = !state.commonPanelOpen;
+            persistState();
+            syncTabsAndCommonPanel();
+          });
+        }
+
+        // 凸数
+        document.querySelectorAll('.const-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.constellation = btn.dataset.const;
+            renderAll();
+          });
+        });
+
+        // レベルスライダー（90 / 95 / 100）
+        const levelSlider = document.getElementById('charLevelSlider');
+        if (levelSlider) {
+          levelSlider.addEventListener('input', (e) => {
+            const idx = Math.min(2, Math.max(0, Number(e.target.value) || 0));
+            const newLevel = LEVEL_STEPS[idx];
+            if (state.charLevel !== newLevel) {
+              state.charLevel = newLevel;
+              recalculateBaseFromCurrentSource();
+              renderAll();
+            }
+          });
+        }
+
+        // 武器精錬スライダー（R1〜R5）
+        const refineSlider = document.getElementById('weaponRefineSlider');
+        if (refineSlider) {
+          refineSlider.addEventListener('input', (e) => {
+            const newRefine = Math.min(5, Math.max(1, Number(e.target.value) || 1));
+            if (state.weaponRefine !== newRefine) {
+              state.weaponRefine = newRefine;
+              renderAll();
+            }
+          });
+        }
+
+        // パーティーバフ
+        document.getElementById('buffPruneC6').addEventListener('change', (e) => {
+          state.buffs.pruneC6 = e.target.checked;
+          renderAll();
+        });
+        document.getElementById('buffNicoC2').addEventListener('change', (e) => {
+          state.buffs.nicoC2 = e.target.checked;
+          renderAll();
+        });
+        document.getElementById('buffNicoSig').addEventListener('change', (e) => {
+          state.buffs.nicoSig = e.target.checked;
+          renderAll();
+        });
+        document.getElementById('buffDurinSig').addEventListener('change', (e) => {
+          state.buffs.durinSig = e.target.checked;
+          renderAll();
+        });
+
+        // ワンクリックプリセット（即座に反映）
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = TOTAL_PRESETS[btn.dataset.preset];
+            if (!p) return;
+            const baseGoblet = getBaseGoblet(state);
+            state.activePreset = btn.dataset.preset;
+            state.totalSource = {
+              totalAtk: p.totalAtk,
+              totalCr: p.totalCr,
+              totalCd: p.totalCd,
+              gobletType: baseGoblet.type,
+              subCr: round1NonNeg(baseGoblet.subCr),
+              subCd: round1NonNeg(baseGoblet.subCd),
+              subAtk: round1NonNeg(baseGoblet.subAtk)
+            };
+            recalculateBaseFromCurrentSource();
+            syncConvertInputsFromState();
+            renderAll();
+            showToast(`「${p.label}」を反映しました`);
+          });
+        });
+
+        // 全体ステータスからの差し引き逆算（リアルタイム自動反映）
+        ['convTotalAtk', 'convTotalCr', 'convTotalCd'].forEach((id) => {
+          const inputEl = document.getElementById(id);
+          if (!inputEl) return;
+          inputEl.addEventListener('input', () => applyRealtimeTotalInputs(false));
+          inputEl.addEventListener('change', () => applyRealtimeTotalInputs(true));
+        });
+
+        // 新しい杯追加（候補末尾に追加＋追加カードへ自動スクロール＆名称フォーカス）
+        document.getElementById('addNewGobletQuickBtn').addEventListener('click', () => {
+          const newId = 'goblet-' + Date.now();
+          const newItem = {
+            id: newId,
+            name: `新規炎杯 #${state.goblets.length + 1}`,
+            type: 'pyro',
+            subCr: 7.0,
+            subCd: 19.8,
+            subAtk: 0
+          };
+          state.goblets.push(newItem);
+          renderAll();
+          showToast('新しい比較候補を末尾に追加しました');
+
+          requestAnimationFrame(() => {
+            const cardEl = document.querySelector(`[data-goblet-card="${newId}"]`);
+            if (cardEl) {
+              cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              const nameInput = cardEl.querySelector(`[data-edit-name="${newId}"]`);
+              if (nameInput) {
+                nameInput.focus({ preventScroll: true });
+              }
+            }
+          });
+        });
+
+        // 基準杯スロット・比較候補リストのイベント委譲
+        const slotEl = document.getElementById('baseGobletSlotContainer');
+        const listEl = document.getElementById('gobletListContainer');
+        [slotEl, listEl].forEach((container) => {
+          if (!container) return;
+          container.addEventListener('click', handleGobletCardAction);
+          container.addEventListener('input', handleGobletCardInput);
+          container.addEventListener('change', handleGobletCardChange);
+        });
+
+        document.getElementById('resetSampleBtn').addEventListener('click', () => {
+          previousStateBeforeReset = structuredClone(state);
+          state = structuredClone(DEFAULT_STATE);
+          recalculateBaseFromCurrentSource();
+          syncConvertInputsFromState();
+          renderAll();
+          showToast('サンプルデータに初期化しました', true);
+        });
+
+        document.getElementById('toastUndoBtn').addEventListener('click', () => {
+          if (!previousStateBeforeReset) return;
+          state = previousStateBeforeReset;
+          previousStateBeforeReset = null;
+          recalculateBaseFromCurrentSource();
+          syncConvertInputsFromState();
+          renderAll();
+          showToast('初期化前の状態に戻しました');
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        if (!state.totalSource) {
+          state.totalSource = { ...initPreset };
+        }
+        recalculateBaseFromCurrentSource();
+        syncConvertInputsFromState();
+        bindEvents();
+        renderAll(false);
+      });
+    })();
+  </script>
 </body>
 </html>

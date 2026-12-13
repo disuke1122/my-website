@@ -54,35 +54,56 @@
   </style>
 </head>
 <body class="min-h-screen bg-[#E8ECEF] text-[#1E2936] antialiased selection:bg-[#247B8C]/20 selection:text-[#1E2936]">
-  <!-- ヘッダー（ダークペトロール #12202B で引き締め） -->
-  <header class="border-b border-[#233645] bg-[#12202B]/95 backdrop-blur sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#D6AD5C] ring-2 ring-[#D6AD5C]/35"></span>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[#F8FAFC]">ファルカ杯ビルド比較チェッカー</h1>
-        </div>
-        <p class="text-xs text-[#94A3B8] mt-0.5">
-          全体ステータスから現装備の杯を差し引いて基準化し、炎杯と攻撃力%杯の差・逆転ラインを確認
-        </p>
-      </div>
-      <div class="flex items-center gap-2.5 self-end sm:self-auto">
-        <div id="activeBuffSummary" class="px-3 py-1.5 rounded-lg bg-[#0B1218] border border-[#233645] text-xs font-mono font-semibold text-[#3EE6D0]">
-          合計バフ: -
-        </div>
-        <button
-          id="resetSampleBtn"
-          type="button"
-          class="px-3 py-1.5 rounded-lg bg-[#1A2D3D] hover:bg-[#223B4F] border border-[#2E475B] text-xs font-semibold text-[#E2E8F0] transition cursor-pointer"
+  <!-- ヘッダー（ダークペトロール #12202B・1行コンパクト・スクロール可動式） -->
+  <header class="border-b border-[#233645] bg-[#12202B] shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- 縦棒グラフ＋上昇矢印シンボル -->
+        <div
+          aria-hidden="true"
+          class="w-8 h-8 rounded-lg bg-[#1A2D3D] border border-[#2E475B] flex items-center justify-center shrink-0"
         >
-          サンプル初期化
-        </button>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="13" width="3.5" height="7" rx="1" fill="#247B8C" />
+            <rect x="10.25" y="9.5" width="3.5" height="10.5" rx="1" fill="#2FA3B8" />
+            <rect x="16.5" y="6" width="3.5" height="14" rx="1" fill="#3EE6D0" />
+            <path
+              d="M4.5 9.5L10.2 5.2L13.8 7.8L19.5 3.5"
+              stroke="#D6AD5C"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M16.2 3.5H19.5V6.8"
+              stroke="#D6AD5C"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#F8FAFC] truncate">
+          ファルカ杯 比較チェッカー
+        </h1>
       </div>
+
+      <button
+        id="resetSampleBtn"
+        type="button"
+        class="px-3 py-1.5 rounded-lg bg-[#1A2D3D] hover:bg-[#223B4F] border border-[#2E475B] text-xs font-semibold text-[#E2E8F0] transition cursor-pointer shrink-0 whitespace-nowrap"
+      >
+        初期化
+      </button>
     </div>
   </header>
 
   <!-- メインコンテナ -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-5">
+    <!-- ライト背景側リード文 -->
+    <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+      炎杯と攻撃力杯の期待値を比較し、順位と逆転ラインを確認できる計算機です。
+    </p>
 
     <!-- =========================================================
          共通「前提パネル」（全タブ共通のコントロールエリア）
@@ -105,7 +126,7 @@
             id="toggleCommonPanelBtn"
             type="button"
             aria-expanded="true"
-            class="lg:hidden px-2.5 py-1 rounded-lg bg-[#F7F9FA] hover:bg-[#DFEFF2] border border-[#CBD5DF] text-xs font-semibold text-[#1D6675] transition cursor-pointer"
+            class="px-2.5 py-1 rounded-lg bg-[#F7F9FA] hover:bg-[#DFEFF2] border border-[#CBD5DF] text-xs font-semibold text-[#1D6675] transition cursor-pointer"
           >
             設定を折りたたむ ▲
           </button>
@@ -258,7 +279,7 @@
          ========================================================= -->
     <div id="tabPanel-compare" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <section class="lg:col-span-5 space-y-5">
-        <!-- A：基準ステータス（案1：縦余白圧縮＋？ヘルプポップアップ） -->
+        <!-- A：基準ステータス -->
         <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-3.5 sm:p-4 space-y-2 relative">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 relative">
@@ -337,7 +358,7 @@
               </div>
             </div>
 
-            <!-- 引き算の視覚コネクタ（維持・高さ圧縮） -->
+            <!-- 引き算の視覚コネクタ -->
             <div class="flex items-center justify-center gap-1.5">
               <div class="h-px flex-1 bg-[#CBD5DF]"></div>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DFEFF2] border border-[#9CCAD3] text-[10px] font-bold text-[#1D6675] leading-tight">
@@ -447,7 +468,7 @@
             </div>
           </div>
 
-          <!-- イコール（＝）の視覚コネクタ（維持・高さ圧縮） -->
+          <!-- イコール（＝）の視覚コネクタ -->
           <div class="flex items-center justify-center gap-1.5">
             <div class="h-px flex-1 bg-[#CBD5DF]"></div>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF2F5] border border-[#CBD5DF] text-[10px] font-bold text-[#1E2936] leading-tight">
@@ -529,7 +550,7 @@
               ?
             </button>
 
-            <!-- 逆転ライン仕組みポップアップ（噛み砕いた表現） -->
+            <!-- 逆転ライン仕組みポップアップ -->
             <div
               id="chartHelpPopover"
               role="tooltip"
@@ -549,7 +570,7 @@
           </div>
         </div>
 
-        <!-- 整理案1＋バフ数値省略の簡潔な1行条件ラベル -->
+        <!-- 1行条件ラベル -->
         <div class="flex flex-wrap items-center gap-2">
           <span id="chartEnvBadge" class="px-2.5 py-1 rounded-md bg-[#EEF2F5] border border-[#CBD5DF] text-[11px] font-mono text-[#1E2936]">
             -
@@ -711,7 +732,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'faruka_goblet_checker_v7_1';
+      const STORAGE_KEY = 'faruka_goblet_checker_v7_2';
 
       const LEVEL_STEPS = [90, 95, 100];
       const LEVEL_BASE_ATK = {
@@ -960,6 +981,7 @@
         try {
           const saved =
             localStorage.getItem(STORAGE_KEY) ||
+            localStorage.getItem('faruka_goblet_checker_v7_1') ||
             localStorage.getItem('faruka_goblet_checker_v7_0') ||
             localStorage.getItem('faruka_goblet_checker_v6_7');
           if (saved) {
@@ -1296,13 +1318,17 @@
 
         const bodyEl = document.getElementById('commonPanelBody');
         const toggleBtn = document.getElementById('toggleCommonPanelBtn');
+        const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+
         if (bodyEl && toggleBtn) {
           if (state.commonPanelOpen) {
             bodyEl.classList.remove('hidden');
+            toggleBtn.classList.toggle('hidden', isDesktop);
             toggleBtn.textContent = '設定を折りたたむ ▲';
             toggleBtn.setAttribute('aria-expanded', 'true');
           } else {
             bodyEl.classList.add('hidden');
+            toggleBtn.classList.remove('hidden');
             toggleBtn.textContent = '設定を開く ▼';
             toggleBtn.setAttribute('aria-expanded', 'false');
           }
@@ -1310,17 +1336,9 @@
       }
 
       function syncHeaderAndButtons() {
-        const buffs = getBuffTotals();
         const baseAtk = getCurrentBaseAtk(state.charLevel);
         const weapon = getCurrentWeaponBuff(state.weaponRefine);
         const cInfo = CONSTELLATION_RATIOS[state.constellation] || CONSTELLATION_RATIOS.C0;
-
-        const buffEl = document.getElementById('activeBuffSummary');
-        if (buffEl) {
-          buffEl.textContent =
-            `Lv.${state.charLevel} / ${weapon.label} | ` +
-            `攻撃+${Math.round(buffs.atkPct * 100)}% / 実数+${buffs.flatAtk} / ダメ+${Math.round(buffs.dmgPct * 100)}%`;
-        }
 
         const commonSummary = document.getElementById('commonEnvSummaryText');
         if (commonSummary) {
@@ -1502,7 +1520,6 @@
           .join('');
       }
 
-      // 案2：カード外枠・背景はゴールドで囲まず、現装備は左端ティール線、1位はバッジと右側ゴールド文字で示す
       function renderRanking() {
         const cInfo = CONSTELLATION_RATIOS[state.constellation] || CONSTELLATION_RATIOS.C0;
         const buffs = getBuffTotals();
@@ -1595,7 +1612,6 @@
           .join('');
       }
 
-      // 整理案1＋バフ数値省略：前提数値のチームバフはヘッダー・共通前提で確認できるため省略
       function renderBreakEvenChart() {
         const canvas = document.getElementById('gobletBreakEvenChart');
         if (!canvas || typeof Chart === 'undefined') return;
@@ -1974,6 +1990,10 @@
           }
         });
 
+        window.addEventListener('resize', () => {
+          syncTabsAndCommonPanel();
+        });
+
         document.querySelectorAll('.main-tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const nextTab = btn.dataset.tab;
@@ -2190,3 +2210,4 @@
   </script>
 </body>
 </html>
+

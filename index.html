@@ -258,25 +258,51 @@
          ========================================================= -->
     <div id="tabPanel-compare" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <section class="lg:col-span-5 space-y-5">
-        <!-- A：基準ステータス（提案A：全体ステータス − 差し引く基準杯 ＝ 杯なし基準） -->
-        <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-4 sm:p-5 space-y-3">
+        <!-- A：基準ステータス（案1：縦余白圧縮＋？ヘルプポップアップ） -->
+        <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-3.5 sm:p-4 space-y-2 relative">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-[#1E2936] flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-[#DFEFF2] border border-[#9CCAD3] text-[#1D6675] text-xs flex items-center justify-center font-mono font-bold">A</span>
-              基準ステータス（非編成・バフなし）
-            </h2>
-            <span class="text-[10px] font-bold text-[#247B8C] bg-[#DFEFF2] px-2 py-0.5 rounded-full">
+            <div class="flex items-center gap-1.5 relative">
+              <h2 class="text-sm font-bold text-[#1E2936] flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-[#DFEFF2] border border-[#9CCAD3] text-[#1D6675] text-xs flex items-center justify-center font-mono font-bold">A</span>
+                基準ステータス（非編成・バフなし）
+              </h2>
+              <button
+                id="baseHelpBtn"
+                type="button"
+                aria-label="基準ステータス逆算の仕組みを表示"
+                aria-expanded="false"
+                aria-controls="baseHelpPopover"
+                class="w-4 h-4 rounded-full bg-[#EEF2F5] hover:bg-[#DFEFF2] border border-[#CBD5DF] hover:border-[#247B8C] text-[10px] font-bold text-[#5A6B7C] hover:text-[#1D6675] flex items-center justify-center transition cursor-pointer shrink-0"
+              >
+                ?
+              </button>
+              <!-- 逆算の仕組みポップアップ -->
+              <div
+                id="baseHelpPopover"
+                role="tooltip"
+                class="hidden absolute left-0 top-6 z-40 w-72 sm:w-80 rounded-xl bg-[#1E2936] text-[#F7F9FA] border border-[#334155] p-3 text-[11px] leading-relaxed shadow-xl space-y-1.5"
+              >
+                <div class="font-bold text-[#3EE6D0]">基準ステータスの逆算ルール</div>
+                <p>
+                  詳細画面の「全体ステータス」から「② 現装備の杯」が持つメイン攻撃力%（46.6%）とサブOP分を差し引き、杯を装備していない素の基準値を算出します。
+                </p>
+                <p class="text-[#CBD5E1]">
+                  ※現装備の杯のメインを攻撃力% ⇄ 炎元素で切り替えると、メイン攻撃力%の差分も自動補正されます。
+                </p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold text-[#247B8C] bg-[#DFEFF2] px-2 py-0.5 rounded-full shrink-0">
               即時自動反映
             </span>
           </div>
 
-          <!-- 2モード切替（アイコンなしでスッキリ表示） -->
-          <div role="tablist" aria-label="基準ステータス入力モード" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#EEF2F5] border border-[#DCE3EA]">
+          <!-- 2モード切替 -->
+          <div role="tablist" aria-label="基準ステータス入力モード" class="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[#EEF2F5] border border-[#DCE3EA]">
             <button
               type="button"
               role="tab"
               data-base-mode="calc"
-              class="base-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer flex items-center justify-center"
+              class="base-mode-btn rounded-md px-2 py-1 text-xs font-bold transition cursor-pointer flex items-center justify-center"
             >
               ステータス逆算
             </button>
@@ -284,18 +310,18 @@
               type="button"
               role="tab"
               data-base-mode="preset"
-              class="base-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer flex items-center justify-center"
+              class="base-mode-btn rounded-md px-2 py-1 text-xs font-bold transition cursor-pointer flex items-center justify-center"
             >
               目安プリセット
             </button>
           </div>
 
           <!-- モード1：全体ステータスから現装備の杯を差し引いて逆算 -->
-          <div id="baseModePanel-calc" class="space-y-2">
+          <div id="baseModePanel-calc" class="space-y-1.5">
             <!-- ① 全体ステータス（詳細画面） -->
-            <div class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3 space-y-2">
+            <div class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] px-2.5 py-2 space-y-1.5">
               <div class="text-[11px] font-bold text-[#1E2936]">① 全体ステータス（詳細画面）</div>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-3 gap-1.5">
                 <div>
                   <label for="convTotalAtk" class="block text-[10px] text-[#5A6B7C] mb-0.5">詳細 攻撃力</label>
                   <input id="convTotalAtk" type="number" step="1" min="0" value="2651" class="w-full rounded-lg bg-[#FFFFFF] border border-[#CBD5DF] focus:border-[#247B8C] focus:outline-none px-2 py-1 text-xs font-mono text-[#1E2936]" />
@@ -311,18 +337,18 @@
               </div>
             </div>
 
-            <!-- 引き算の視覚コネクタ -->
-            <div class="flex items-center justify-center gap-2 py-0.5">
+            <!-- 引き算の視覚コネクタ（維持・高さ圧縮） -->
+            <div class="flex items-center justify-center gap-1.5">
               <div class="h-px flex-1 bg-[#CBD5DF]"></div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#DFEFF2] border border-[#9CCAD3] text-[10px] font-bold text-[#1D6675]">
-                <span class="font-mono text-xs leading-none">−</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DFEFF2] border border-[#9CCAD3] text-[10px] font-bold text-[#1D6675] leading-tight">
+                <span class="font-mono text-[11px] leading-none">−</span>
                 <span>差し引く</span>
               </span>
               <div class="h-px flex-1 bg-[#CBD5DF]"></div>
             </div>
 
-            <!-- ② 差し引く基準杯（固定名称：現装備の杯 / 名称入力欄・複製ボタンなし） -->
-            <div class="rounded-xl border-2 border-[#247B8C] bg-gradient-to-br from-[#F7F9FA] via-[#F7F9FA] to-[#DFEFF2]/55 p-3 space-y-2.5">
+            <!-- ② 差し引く基準杯 -->
+            <div class="rounded-xl border-2 border-[#247B8C] bg-gradient-to-br from-[#F7F9FA] via-[#F7F9FA] to-[#DFEFF2]/55 px-2.5 py-2 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-[#1D6675]">
                   <svg class="w-3.5 h-3.5 shrink-0 text-[#247B8C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -342,13 +368,13 @@
                 <button
                   id="baseGobletToggleTypeBtn"
                   type="button"
-                  class="px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer transition whitespace-nowrap shrink-0 border-[#9CCAD3] bg-[#DFEFF2] text-[#247B8C] hover:bg-[#D0E7EC]"
+                  class="px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer transition whitespace-nowrap shrink-0 border-[#9CCAD3] bg-[#DFEFF2] text-[#247B8C] hover:bg-[#D0E7EC]"
                 >
                   ⚔️ 攻撃力% 46.6% ⇄
                 </button>
               </div>
 
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-3 gap-1.5">
                 <div>
                   <label for="baseGobletSubCr" class="block text-[10px] text-[#5A6B7C] mb-0.5">会心率 %</label>
                   <input
@@ -391,13 +417,13 @@
           </div>
 
           <!-- モード2：ワンクリックプリセット -->
-          <div id="baseModePanel-preset" class="hidden rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3 space-y-2">
+          <div id="baseModePanel-preset" class="hidden rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] px-2.5 py-2 space-y-1.5">
             <div class="text-[11px] text-[#5A6B7C]">全体ステータス目安を選択（現装備の杯もプリセット値に連動）：</div>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 data-preset="starter"
-                class="preset-btn rounded-lg border px-2 py-2 text-left transition cursor-pointer"
+                class="preset-btn rounded-lg border px-2 py-1.5 text-left transition cursor-pointer"
               >
                 <div class="text-xs font-bold text-[#1E2936]">厳選途中</div>
                 <div class="preset-sub text-[10px] font-mono mt-0.5 leading-tight">攻2498 / 率72<br />ダメ216</div>
@@ -405,7 +431,7 @@
               <button
                 type="button"
                 data-preset="standard"
-                class="preset-btn rounded-lg border px-2 py-2 text-left transition cursor-pointer"
+                class="preset-btn rounded-lg border px-2 py-1.5 text-left transition cursor-pointer"
               >
                 <div class="text-xs font-bold text-[#1D6675]">標準ビルド</div>
                 <div class="preset-sub text-[10px] font-mono mt-0.5 leading-tight">攻2651 / 率80<br />ダメ250</div>
@@ -413,7 +439,7 @@
               <button
                 type="button"
                 data-preset="endgame"
-                class="preset-btn rounded-lg border px-2 py-2 text-left transition cursor-pointer"
+                class="preset-btn rounded-lg border px-2 py-1.5 text-left transition cursor-pointer"
               >
                 <div class="text-xs font-bold text-[#9A7328]">厳選済み</div>
                 <div class="preset-sub text-[10px] font-mono mt-0.5 leading-tight">攻2768 / 率86<br />ダメ272</div>
@@ -421,11 +447,11 @@
             </div>
           </div>
 
-          <!-- イコール（＝）の視覚コネクタ -->
-          <div class="flex items-center justify-center gap-2">
+          <!-- イコール（＝）の視覚コネクタ（維持・高さ圧縮） -->
+          <div class="flex items-center justify-center gap-1.5">
             <div class="h-px flex-1 bg-[#CBD5DF]"></div>
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEF2F5] border border-[#CBD5DF] text-[10px] font-bold text-[#1E2936]">
-              <span class="font-mono text-xs leading-none">＝</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF2F5] border border-[#CBD5DF] text-[10px] font-bold text-[#1E2936] leading-tight">
+              <span class="font-mono text-[11px] leading-none">＝</span>
               <span>算出結果</span>
             </span>
             <div class="h-px flex-1 bg-[#CBD5DF]"></div>
@@ -434,13 +460,13 @@
           <!-- 算出された杯なし基準サマリー -->
           <div
             id="derivedBaseSummary"
-            class="rounded-xl bg-[#EEF2F5] border border-[#CBD5DF] px-3 py-2.5 text-[11px] font-mono font-semibold text-[#1E2936] transition-all duration-300"
+            class="rounded-xl bg-[#EEF2F5] border border-[#CBD5DF] px-2.5 py-2 text-[11px] font-mono font-semibold text-[#1E2936] transition-all duration-300"
           >
             杯なし基準: -
           </div>
         </div>
 
-        <!-- B：比較候補リスト（提案A：比較候補専用リスト・基準ボタン廃止） -->
+        <!-- B：比較候補リスト -->
         <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-4 sm:p-5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-[#1E2936] flex items-center gap-2">
@@ -486,27 +512,45 @@
          タブ2：逆転ライン分析（基準ステータス連動モデル）
          ========================================================= -->
     <div id="tabPanel-chart" class="tab-panel hidden space-y-6">
-      <section class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 sm:p-6 space-y-3.5">
-        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-2">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-[#DFEFF2] border border-[#9CCAD3] text-[11px] font-bold text-[#1D6675]">
-                基準ステータス連動シミュレーター
-              </span>
-              <h2 class="text-base font-bold text-[#1E2936]">
-                凸数・バフ別の逆転ライン（攻撃力%杯が炎杯を超える必要会心ダメ）
-              </h2>
+      <section class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 sm:p-6 space-y-3.5 relative">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 relative">
+            <h2 class="text-base font-bold text-[#1E2936]">
+              攻撃力%杯の逆転ライン（必要会心ダメ）
+            </h2>
+            <button
+              id="chartHelpBtn"
+              type="button"
+              aria-label="逆転ライングラフの仕組みを表示"
+              aria-expanded="false"
+              aria-controls="chartHelpPopover"
+              class="w-5 h-5 rounded-full bg-[#EEF2F5] hover:bg-[#DFEFF2] border border-[#CBD5DF] hover:border-[#247B8C] text-[11px] font-bold text-[#5A6B7C] hover:text-[#1D6675] flex items-center justify-center transition cursor-pointer shrink-0"
+            >
+              ?
+            </button>
+
+            <!-- 逆転ライン仕組みポップアップ（噛み砕いた表現） -->
+            <div
+              id="chartHelpPopover"
+              role="tooltip"
+              class="hidden absolute left-0 top-7 z-40 w-80 sm:w-96 rounded-xl bg-[#1E2936] text-[#F7F9FA] border border-[#334155] p-3.5 text-xs leading-relaxed shadow-xl space-y-1.5"
+            >
+              <div class="font-bold text-[#3EE6D0]">このグラフでわかること</div>
+              <p>
+                基準ステータスと共通前提をもとに、炎杯と攻撃力%杯のダメージ期待値を比較しています。
+              </p>
+              <p>
+                「会心ダメを少し上げたとき、どれくらいダメージが伸びるか（伸びしろ）」をもとに差額を会心ダメ%へ換算し、攻撃力%杯が炎杯を超えるラインを表示しています。
+              </p>
+              <p class="text-[11px] text-[#CBD5E1]">
+                ※タブ1の比較候補リストとは別枠の理論値です。
+              </p>
             </div>
-            <p class="text-xs text-[#5A6B7C] mt-1 leading-relaxed">
-              上部の「共通前提」と、タブ1の「現装備の杯・杯なし基準」に連動し、実戦会心ダメ帯（240%〜300%）別に「あと何%の会心ダメがあれば攻撃力%杯が炎杯を上回るか」を表示します（※比較候補リストとは独立した理論比較曲線です）
-            </p>
           </div>
         </div>
 
+        <!-- 整理案1＋バフ数値省略の簡潔な1行条件ラベル -->
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-1 rounded-md bg-[#DFEFF2] border border-[#9CCAD3] text-[11px] font-semibold text-[#1D6675]">
-            上部共通前提・タブ1現装備の杯とリアルタイム連動
-          </span>
           <span id="chartEnvBadge" class="px-2.5 py-1 rounded-md bg-[#EEF2F5] border border-[#CBD5DF] text-[11px] font-mono text-[#1E2936]">
             -
           </span>
@@ -667,7 +711,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'faruka_goblet_checker_v7_0';
+      const STORAGE_KEY = 'faruka_goblet_checker_v7_1';
 
       const LEVEL_STEPS = [90, 95, 100];
       const LEVEL_BASE_ATK = {
@@ -698,7 +742,6 @@
       const BASE_GOBLET_ID = 'goblet-equipped-base';
       const BASE_GOBLET_NAME = '現装備の杯';
 
-      // 自作シンプル幾何学SVGアイコン（複製・削除）
       const ICON_DUPLICATE_SVG = `
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="9" y="9" width="11" height="11" rx="2"></rect>
@@ -769,7 +812,6 @@
         return Math.round(parsed * 10) / 10;
       }
 
-      // 聖遺物仕様：メインステータスが攻撃力%のとき、サブ攻撃力%は必ず0として扱う
       function sanitizeGobletSubStats(goblet) {
         if (!goblet) return;
         goblet.subCr = round1NonNeg(goblet.subCr);
@@ -840,7 +882,6 @@
         );
       }
 
-      // 基準杯メイン（攻撃力% ⇄ 炎元素ダメージ）切替時に全体ステータス攻撃力を自動補正
       function applyBaseGobletMainAutoCorrection(prevType, nextType) {
         if (prevType === nextType) return;
         const baseAtk = getCurrentBaseAtk(state.charLevel);
@@ -860,7 +901,7 @@
 
       const DEFAULT_STATE = {
         activeTab: 'compare',
-        baseInputMode: 'calc', // 'calc' | 'preset'
+        baseInputMode: 'calc',
         commonPanelOpen: true,
         activePreset: 'standard',
         constellation: 'C1',
@@ -919,8 +960,8 @@
         try {
           const saved =
             localStorage.getItem(STORAGE_KEY) ||
-            localStorage.getItem('faruka_goblet_checker_v6_7') ||
-            localStorage.getItem('faruka_goblet_checker_v6_6');
+            localStorage.getItem('faruka_goblet_checker_v7_0') ||
+            localStorage.getItem('faruka_goblet_checker_v6_7');
           if (saved) {
             const parsed = JSON.parse(saved);
             if (parsed && Array.isArray(parsed.goblets) && parsed.baseStats) {
@@ -938,7 +979,6 @@
                 cd: round1NonNeg(parsed.baseStats.cd)
               };
 
-              // 旧データ移行（baseGobletがない場合は旧goblets[0]を基準杯へ移行）
               let baseGobletObj;
               let candidateRawList;
               if (parsed.baseGoblet && typeof parsed.baseGoblet === 'object') {
@@ -1045,6 +1085,65 @@
         }, 350);
       }
 
+      function closeAllHelpPopovers() {
+        ['base', 'chart'].forEach((key) => {
+          const btn = document.getElementById(`${key}HelpBtn`);
+          const pop = document.getElementById(`${key}HelpPopover`);
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+          if (pop) pop.classList.add('hidden');
+        });
+      }
+
+      function setupHelpPopover(key) {
+        const btn = document.getElementById(`${key}HelpBtn`);
+        const pop = document.getElementById(`${key}HelpPopover`);
+        if (!btn || !pop) return;
+
+        let hoverCloseTimer = null;
+
+        const openPop = () => {
+          clearTimeout(hoverCloseTimer);
+          ['base', 'chart'].forEach((other) => {
+            if (other !== key) {
+              const oBtn = document.getElementById(`${other}HelpBtn`);
+              const oPop = document.getElementById(`${other}HelpPopover`);
+              if (oBtn) oBtn.setAttribute('aria-expanded', 'false');
+              if (oPop) oPop.classList.add('hidden');
+            }
+          });
+          btn.setAttribute('aria-expanded', 'true');
+          pop.classList.remove('hidden');
+        };
+
+        const closePop = () => {
+          btn.setAttribute('aria-expanded', 'false');
+          pop.classList.add('hidden');
+        };
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !pop.classList.contains('hidden');
+          if (isOpen) {
+            closePop();
+          } else {
+            openPop();
+          }
+        });
+
+        btn.addEventListener('mouseenter', openPop);
+        btn.addEventListener('mouseleave', () => {
+          hoverCloseTimer = setTimeout(() => {
+            if (!pop.matches(':hover')) closePop();
+          }, 140);
+        });
+        pop.addEventListener('mouseenter', () => clearTimeout(hoverCloseTimer));
+        pop.addEventListener('mouseleave', () => {
+          hoverCloseTimer = setTimeout(() => {
+            if (!btn.matches(':hover')) closePop();
+          }, 140);
+        });
+      }
+
       function syncBaseGobletControlsUI() {
         const bg = getEquippedBaseGoblet(state);
         const isPyro = bg.type === 'pyro';
@@ -1054,8 +1153,8 @@
         if (toggleBtn) {
           toggleBtn.textContent = isPyro ? '🔥 炎元素 46.6% ⇄' : '⚔️ 攻撃力% 46.6% ⇄';
           toggleBtn.className = isPyro
-            ? 'px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer transition whitespace-nowrap shrink-0 border-[#E5A9A2] bg-[#FBECE9] text-[#C94A3D] hover:bg-[#F7DDD8]'
-            : 'px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer transition whitespace-nowrap shrink-0 border-[#9CCAD3] bg-[#DFEFF2] text-[#247B8C] hover:bg-[#D0E7EC]';
+            ? 'px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer transition whitespace-nowrap shrink-0 border-[#E5A9A2] bg-[#FBECE9] text-[#C94A3D] hover:bg-[#F7DDD8]'
+            : 'px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer transition whitespace-nowrap shrink-0 border-[#9CCAD3] bg-[#DFEFF2] text-[#247B8C] hover:bg-[#D0E7EC]';
         }
 
         const crInput = document.getElementById('baseGobletSubCr');
@@ -1108,8 +1207,8 @@
           const active = btn.dataset.baseMode === (isCalc ? 'calc' : 'preset');
           btn.setAttribute('aria-selected', String(active));
           btn.className = active
-            ? 'base-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer flex items-center justify-center bg-[#247B8C] text-white shadow-2xs'
-            : 'base-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer flex items-center justify-center text-[#5A6B7C] hover:text-[#1E2936] hover:bg-[#F7F9FA]/70';
+            ? 'base-mode-btn rounded-md px-2 py-1 text-xs font-bold transition cursor-pointer flex items-center justify-center bg-[#247B8C] text-white shadow-2xs'
+            : 'base-mode-btn rounded-md px-2 py-1 text-xs font-bold transition cursor-pointer flex items-center justify-center text-[#5A6B7C] hover:text-[#1E2936] hover:bg-[#F7F9FA]/70';
         });
 
         const calcPanel = document.getElementById('baseModePanel-calc');
@@ -1265,8 +1364,8 @@
         document.querySelectorAll('.preset-btn').forEach((btn) => {
           const active = btn.dataset.preset === state.activePreset;
           btn.className = active
-            ? 'preset-btn rounded-lg border border-[#247B8C] bg-[#DFEFF2] px-2 py-2 text-left transition cursor-pointer'
-            : 'preset-btn rounded-lg border border-[#CBD5DF] bg-[#F7F9FA] hover:border-[#247B8C]/60 px-2 py-2 text-left transition cursor-pointer';
+            ? 'preset-btn rounded-lg border border-[#247B8C] bg-[#DFEFF2] px-2 py-1.5 text-left transition cursor-pointer'
+            : 'preset-btn rounded-lg border border-[#CBD5DF] bg-[#F7F9FA] hover:border-[#247B8C]/60 px-2 py-1.5 text-left transition cursor-pointer';
           const sub = btn.querySelector('.preset-sub');
           if (sub) {
             sub.className = active
@@ -1284,7 +1383,6 @@
         updateDerivedBaseSummary();
       }
 
-      // Bカラム：比較候補カード（基準ボタン廃止・CV廃止・文字なし複製/削除SVGアイコン）
       function renderCandidateCardHtml(g) {
         const isPyro = g.type === 'pyro';
         const isAtkMain = !isPyro;
@@ -1404,6 +1502,7 @@
           .join('');
       }
 
+      // 案2：カード外枠・背景はゴールドで囲まず、現装備は左端ティール線、1位はバッジと右側ゴールド文字で示す
       function renderRanking() {
         const cInfo = CONSTELLATION_RATIOS[state.constellation] || CONSTELLATION_RATIOS.C0;
         const buffs = getBuffTotals();
@@ -1444,14 +1543,9 @@
               }
             }
 
-            // 基準杯はバッジ廃止＋左端4pxティール縦ライン（#247B8C）で識別
             const cardBorderClass = isEquippedBase
-              ? isFirst
-                ? 'border-y border-r border-[#D6AD5C] border-l-4 border-l-[#247B8C] bg-gradient-to-br from-[#F7F9FA] via-[#F7F9FA] to-[#F9F3E6] shadow-xs'
-                : 'border-y border-r border-[#DCE3EA] border-l-4 border-l-[#247B8C] bg-[#EEF2F5]'
-              : isFirst
-                ? 'border border-[#D6AD5C] bg-gradient-to-br from-[#F7F9FA] via-[#F7F9FA] to-[#F9F3E6] shadow-xs'
-                : 'border border-[#DCE3EA] bg-[#EEF2F5]';
+              ? 'border-y border-r border-[#DCE3EA] border-l-4 border-l-[#247B8C] bg-[#EEF2F5]'
+              : 'border border-[#DCE3EA] bg-[#EEF2F5]';
 
             return `
               <div class="rounded-xl p-4 space-y-2.5 ${cardBorderClass}">
@@ -1473,7 +1567,7 @@
                   </div>
 
                   <div class="text-right">
-                    <div class="text-sm font-bold font-mono text-[#1E2936]">
+                    <div class="text-sm font-bold font-mono ${isFirst ? 'text-[#9A7328]' : 'text-[#1E2936]'}">
                       ${Math.round(item.expectedScore).toLocaleString()}
                     </div>
                     <div class="text-[11px] font-mono ${isFirst ? 'font-bold text-[#9A7328]' : 'text-[#5A6B7C]'}">
@@ -1501,6 +1595,7 @@
           .join('');
       }
 
+      // 整理案1＋バフ数値省略：前提数値のチームバフはヘッダー・共通前提で確認できるため省略
       function renderBreakEvenChart() {
         const canvas = document.getElementById('gobletBreakEvenChart');
         if (!canvas || typeof Chart === 'undefined') return;
@@ -1520,8 +1615,7 @@
         if (badge) {
           badge.textContent =
             `Lv.${state.charLevel}・${cInfo.label}・${weapon.label}・${baseGobletLabel} / ` +
-            `攻+${Math.round(buffs.atkPct * 100)}% / 実数+${buffs.flatAtk} / ` +
-            `ダメ+${Math.round(buffs.dmgPct * 100)}% / 杯なしATK ${Math.round(noGobletAtk)} / 率${(assumedCombatCr * 100).toFixed(1)}%`;
+            `杯なしATK ${Math.round(noGobletAtk)} / 率${(assumedCombatCr * 100).toFixed(1)}%`;
         }
 
         const combatCdList = [240, 250, 260, 270, 280, 290, 300];
@@ -1865,11 +1959,26 @@
       }
 
       function bindEvents() {
-        // 下部3タブ切り替え
+        setupHelpPopover('base');
+        setupHelpPopover('chart');
+
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#baseHelpBtn, #baseHelpPopover, #chartHelpBtn, #chartHelpPopover')) {
+            closeAllHelpPopovers();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeAllHelpPopovers();
+          }
+        });
+
         document.querySelectorAll('.main-tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const nextTab = btn.dataset.tab;
             if (['compare', 'chart', 'docs'].includes(nextTab) && state.activeTab !== nextTab) {
+              closeAllHelpPopovers();
               state.activeTab = nextTab;
               persistState();
               syncTabsAndCommonPanel();
@@ -1880,7 +1989,6 @@
           });
         });
 
-        // Aカラム 2モード切替（ステータス逆算 / 目安プリセット）
         document.querySelectorAll('.base-mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const nextMode = btn.dataset.baseMode;
@@ -1892,7 +2000,6 @@
           });
         });
 
-        // スマホ・タブレット用：共通前提パネル開閉
         const toggleCommonBtn = document.getElementById('toggleCommonPanelBtn');
         if (toggleCommonBtn) {
           toggleCommonBtn.addEventListener('click', () => {
@@ -1902,7 +2009,6 @@
           });
         }
 
-        // 凸数
         document.querySelectorAll('.const-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.constellation = btn.dataset.const;
@@ -1910,7 +2016,6 @@
           });
         });
 
-        // レベルスライダー（90 / 95 / 100）
         const levelSlider = document.getElementById('charLevelSlider');
         if (levelSlider) {
           levelSlider.addEventListener('input', (e) => {
@@ -1924,7 +2029,6 @@
           });
         }
 
-        // 武器精錬スライダー（R1〜R5）
         const refineSlider = document.getElementById('weaponRefineSlider');
         if (refineSlider) {
           refineSlider.addEventListener('input', (e) => {
@@ -1936,7 +2040,6 @@
           });
         }
 
-        // パーティーバフ
         document.getElementById('buffPruneC6').addEventListener('change', (e) => {
           state.buffs.pruneC6 = e.target.checked;
           renderAll();
@@ -1954,7 +2057,6 @@
           renderAll();
         });
 
-        // ワンクリックプリセット（全体ステータス＋現装備の杯をプリセット値に合わせる）
         document.querySelectorAll('.preset-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const p = TOTAL_PRESETS[btn.dataset.preset];
@@ -1984,7 +2086,6 @@
           });
         });
 
-        // 全体ステータスからの差し引き逆算（リアルタイム自動反映）
         ['convTotalAtk', 'convTotalCr', 'convTotalCd'].forEach((id) => {
           const inputEl = document.getElementById(id);
           if (!inputEl) return;
@@ -1992,7 +2093,6 @@
           inputEl.addEventListener('change', () => applyRealtimeTotalInputs(true));
         });
 
-        // Aカラム内の「現装備の杯」メイン切替＆サブOP入力
         const baseToggleBtn = document.getElementById('baseGobletToggleTypeBtn');
         if (baseToggleBtn) {
           baseToggleBtn.addEventListener('click', () => {
@@ -2022,7 +2122,6 @@
           el.addEventListener('change', () => applyBaseGobletFieldInput(field, el.value, true));
         });
 
-        // 新しい杯追加（候補末尾に追加＋追加カードへ自動スクロール＆名称フォーカス）
         document.getElementById('addNewGobletQuickBtn').addEventListener('click', () => {
           const newId = 'goblet-' + Date.now();
           const newItem = {
@@ -2049,7 +2148,6 @@
           });
         });
 
-        // Bカラム（比較候補リスト）のイベント委譲
         const listEl = document.getElementById('gobletListContainer');
         if (listEl) {
           listEl.addEventListener('click', handleCandidateCardAction);

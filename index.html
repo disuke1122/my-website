@@ -102,7 +102,7 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-5">
     <!-- ライト背景側リード文 -->
     <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
-      炎杯と攻撃力杯の期待値を比較し、順位と逆転ラインを確認できる計算機です。
+      手持ちの杯の期待値ランキングと、逆転の会心ダメ目安を確認できます。
     </p>
 
     <!-- =========================================================
@@ -305,10 +305,13 @@
               >
                 <div class="font-bold text-[#3EE6D0]">基準ステータスの逆算ルール</div>
                 <p>
-                  詳細画面の「全体ステータス」から「② 現装備の杯」が持つメイン攻撃力%（46.6%）とサブOP分を差し引き、杯を装備していない素の基準値を算出します。
+                  詳細画面の「全体ステータス」から「② 現装備の杯」のステータス分を差し引き、杯を装備していない「杯なし基準（攻撃力・会心率・会心ダメ）」を算出します。
+                </p>
+                <p>
+                  会心率・会心ダメは現装備の杯のサブステータス分を引き、攻撃力は「基礎攻撃力 ×（現装備の杯の攻撃力% 46.6% ＋ サブステの攻撃力%）」分を差し引いて逆算しています。
                 </p>
                 <p class="text-[#CBD5E1]">
-                  ※現装備の杯のメインを攻撃力% ⇄ 炎元素で切り替えると、メイン攻撃力%の差分も自動補正されます。
+                  ※現装備の杯のメインステータスを攻撃力% ⇄ 炎元素ダメージで切り替えると、攻撃力% 46.6%分の詳細攻撃力も自動補正されます。
                 </p>
               </div>
             </div>
@@ -429,7 +432,7 @@
                     min="0"
                     value="0"
                     disabled
-                    title="メインが攻撃力%の杯にはサブ攻撃力%は付きません"
+                    title="メインが攻撃力%の杯にはサブステの攻撃力%は付きません"
                     class="w-full rounded-lg border px-2 py-1 text-xs font-mono bg-[#DCE3EA]/70 border-[#CBD5DF] text-[#8C9AA8] cursor-not-allowed opacity-75"
                   />
                 </div>
@@ -504,7 +507,7 @@
           </div>
 
           <p class="text-[11px] text-[#5A6B7C] leading-snug">
-            Aの「現装備の杯」と並べて比較したい候補杯を登録します（右のランキングに自動で合算されます）。
+            「現装備の杯」と並べて順位付けしたい候補の杯を登録します。各杯を杯なし基準に装着したときの実戦期待値が右のランキングに反映されます。
           </p>
 
           <div id="gobletListContainer" class="space-y-3"></div>
@@ -518,7 +521,7 @@
             <div>
               <h2 class="text-sm font-bold text-[#1E2936]">手持ち杯ビルド 期待値ランキング・逆転目安</h2>
               <p class="text-[11px] text-[#5A6B7C] mt-0.5">
-                「現装備の杯（左端ティール線）」と比較候補を合算し、1位（100.0%）を基準とした実戦期待値順位です。
+                「現装備の杯（左枠に縦線が入ったカード）」と比較候補の杯を、それぞれ杯の分を引いた基準ステータスに装着したときの実戦期待値を算出し、1位（100.0%）を基準に順位付けしています
               </p>
             </div>
             <span class="text-[11px] text-[#5A6B7C] whitespace-nowrap">※1伸び目安＝会心ダメ +6.6%</span>
@@ -558,7 +561,7 @@
             >
               <div class="font-bold text-[#3EE6D0]">このグラフでわかること</div>
               <p>
-                基準ステータスと共通前提をもとに、炎杯と攻撃力%杯のダメージ期待値を比較しています。
+                タブ1（杯・比較順位）の基準ステータスと全タブ共通前提（凸数・武器精錬・パーティーバフなど）をもとに、炎元素ダメージ杯と攻撃力%杯のダメージ期待値を比較しています
               </p>
               <p>
                 「会心ダメを少し上げたとき、どれくらいダメージが伸びるか（伸びしろ）」をもとに差額を会心ダメ%へ換算し、攻撃力%杯が炎杯を超えるラインを表示しています。
@@ -581,11 +584,11 @@
           <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
             <span class="flex items-center gap-2 text-[#1D6675] font-bold">
               <span class="inline-block w-5 h-[3px] bg-[#247B8C] rounded-full"></span>
-              サブOP攻+5.0%付き炎杯で比較
+              炎杯にサブステの攻撃力%（+5.0%）あり
             </span>
             <span class="flex items-center gap-2 text-[#8F6A22] font-bold">
               <span class="inline-block w-5 h-[3px] bg-[#C6973E] rounded-full"></span>
-              サブOPが同じ（攻+0%同士）
+              サブステの攻撃力%条件が同じ（+0%同士）
             </span>
           </div>
 
@@ -655,6 +658,8 @@
                 <li>聖遺物セット効果：風立ち4セット前提（会心率 +20.0%）</li>
                 <li>モチーフ武器「狼の武勲詩」：四風の詩4層＋魔導秘儀発動前提（R1: +30% 〜 R5: +62%）</li>
                 <li>タブ2 逆転ライン：タブ1の現装備の杯・杯なし基準（装着杯の会心率＋風立ち4セット20.0%）と上部共通前提から算出</li>
+                <li>タブ2 逆転ライン比較条件：会心率などの前提は両杯で揃えたうえで、炎元素ダメージ杯側のサブステの攻撃力%の有無（+5.0%を載せるケースと、0%同士で揃えるケースの2系統）で比較</li>
+                <li>ステータス最適化理論の着想：さしす氏「ステータス最適化」シリーズの伸びしろ関数・ステータスバランスの着想を取り入れつつ、本ツールでは期待値差を会心ダメージ＋%へ換算</li>
                 <li>サブOP平均1伸び換算：会心ダメ +6.6% / 攻撃力% +5.0%</li>
               </ul>
             </div>
@@ -679,6 +684,12 @@
                 <div class="font-bold text-[#1E2936]">KeqingMains (KQM) Theorycrafting Library / Genshin Impact Wiki</div>
                 <p class="text-[11px] text-[#5A6B7C] mt-0.5">
                   ダメージ計算式（乗算枠の定義）、聖遺物サブステータス平均上昇値（KQM基準・会心ダメ6.6% / 攻撃力5.0%）。
+                </p>
+              </li>
+              <li class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3">
+                <div class="font-bold text-[#1E2936]">さしす（HoYoLAB）「ステータス最適化」シリーズ</div>
+                <p class="text-[11px] text-[#5A6B7C] mt-0.5">
+                  伸びしろ関数およびステータスバランス最適化に関する理論的着想。
                 </p>
               </li>
               <li class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] p-3">
@@ -1200,7 +1211,7 @@
           if (isAtkMain) {
             atkInput.value = '0';
             atkInput.disabled = true;
-            atkInput.title = 'メインが攻撃力%の杯にはサブ攻撃力%は付きません';
+            atkInput.title = 'メインが攻撃力%の杯にはサブステの攻撃力%は付きません';
             atkInput.className =
               'w-full rounded-lg border px-2 py-1 text-xs font-mono bg-[#DCE3EA]/70 border-[#CBD5DF] text-[#8C9AA8] cursor-not-allowed opacity-75';
           } else {
@@ -1491,7 +1502,7 @@
                   data-edit-id="${g.id}"
                   data-field="subAtk"
                   value="${subAtkValue}"
-                  ${isAtkMain ? 'disabled title="メインが攻撃力%の杯にはサブ攻撃力%は付きません"' : ''}
+                  ${isAtkMain ? 'disabled title="メインが攻撃力%の杯にはサブステの攻撃力%は付きません"' : ''}
                   class="w-full rounded-lg border px-2 py-1 text-xs font-mono ${
                     isAtkMain
                       ? 'bg-[#DCE3EA]/70 border-[#CBD5DF] text-[#8C9AA8] cursor-not-allowed opacity-75'
@@ -1686,7 +1697,7 @@
             labels,
             datasets: [
               {
-                label: '炎杯(攻+5%)',
+                label: '炎杯(サブステの攻撃力%+5.0%)',
                 data: curveWithSub,
                 borderColor: '#247B8C',
                 backgroundColor: 'rgba(36, 123, 140, 0.14)',
@@ -1697,7 +1708,7 @@
                 tension: 0.25
               },
               {
-                label: '同条件(攻+0%同士)',
+                label: '同条件(サブステの攻撃力%+0%同士)',
                 data: curveEqualSub,
                 borderColor: '#C6973E',
                 backgroundColor: 'rgba(198, 151, 62, 0.16)',

@@ -114,9 +114,7 @@
       炎杯vs攻撃力杯 手持ちの杯の期待値ランキングと、逆転の会心ダメ目安を確認できます。
     </p>
 
-    <!-- =========================================================
-         共通「前提パネル」（全タブ共通のコントロールエリア）
-         ========================================================= -->
+    <!-- 共通「前提パネル」 -->
     <section aria-label="共通前提設定" class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm overflow-hidden">
       <div class="px-5 py-3.5 bg-[#EEF2F5]/75 border-b border-[#DCE3EA] flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -144,7 +142,7 @@
 
       <div id="commonPanelBody" class="p-4 sm:p-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <!-- 左：ファルカ 凸数（4カラム） -->
+          <!-- 左：ファルカ 凸数 -->
           <div class="lg:col-span-4 flex flex-col">
             <div class="text-xs text-[#1E2936] font-semibold mb-1.5">ファルカ 凸数（炎 / 風ダメージ割合）</div>
             <div class="grid grid-cols-3 gap-2 flex-1">
@@ -163,11 +161,10 @@
             </div>
           </div>
 
-          <!-- 中央：レベル＆精錬ランク（4カラム・スライダー操作に一本化） -->
+          <!-- 中央：レベル＆精錬ランク -->
           <div class="lg:col-span-4 flex flex-col">
             <div class="text-xs text-[#1E2936] font-semibold mb-1.5">キャラクターLv・武器精錬</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 flex-1">
-              <!-- 1行コンパクト：ファルカ レベル -->
               <div class="rounded-xl border border-[#DCE3EA] bg-[#EEF2F5] px-3 py-2 flex flex-col justify-center space-y-1.5">
                 <div class="flex items-center justify-between gap-2.5">
                   <div class="flex items-center gap-2.5 flex-1 max-w-[230px]">
@@ -191,7 +188,6 @@
                 </div>
               </div>
 
-              <!-- 1行コンパクト：狼の武勲詩 精錬ランク -->
               <div class="rounded-xl border border-[#DCE3EA] bg-[#EEF2F5] px-3 py-2 flex flex-col justify-center space-y-1.5">
                 <div class="flex items-center justify-between gap-2.5">
                   <div class="flex items-center gap-2.5 flex-1 max-w-[230px]">
@@ -251,9 +247,7 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         下部3タブ切り替えバー
-         ========================================================= -->
+    <!-- 下部3タブ切り替えバー -->
     <nav aria-label="メインビュー切り替え" class="rounded-2xl bg-[#12202B] p-1.5 shadow-sm border border-[#233645]">
       <div class="grid grid-cols-3 gap-1.5">
         <button
@@ -283,12 +277,9 @@
       </div>
     </nav>
 
-    <!-- =========================================================
-         タブ1：杯比較・順位
-         ========================================================= -->
+    <!-- タブ1：杯比較・順位 -->
     <div id="tabPanel-compare" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <section class="lg:col-span-5 space-y-5">
-        <!-- A：基準ステータス -->
         <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-3.5 sm:p-4 space-y-2 relative">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 relative">
@@ -306,7 +297,6 @@
               >
                 ?
               </button>
-              <!-- 逆算の仕組みポップアップ -->
               <div
                 id="baseHelpPopover"
                 role="tooltip"
@@ -329,7 +319,6 @@
             </span>
           </div>
 
-          <!-- 2モード切替 -->
           <div role="tablist" aria-label="基準ステータス入力モード" class="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[#EEF2F5] border border-[#DCE3EA]">
             <button
               type="button"
@@ -349,9 +338,7 @@
             </button>
           </div>
 
-          <!-- モード1：全体ステータスから現装備の杯を差し引いて逆算 -->
           <div id="baseModePanel-calc" class="space-y-1.5">
-            <!-- ① 全体ステータス（詳細画面） -->
             <div class="rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] px-2.5 py-2 space-y-1.5">
               <div class="text-[11px] font-bold text-[#1E2936]">① 全体ステータス（詳細画面）</div>
               <div class="grid grid-cols-3 gap-1.5">
@@ -370,7 +357,6 @@
               </div>
             </div>
 
-            <!-- 引き算の視覚コネクタ -->
             <div class="flex items-center justify-center gap-1.5">
               <div class="h-px flex-1 bg-[#CBD5DF]"></div>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DFEFF2] border border-[#9CCAD3] text-[10px] font-bold text-[#1D6675] leading-tight">
@@ -380,7 +366,6 @@
               <div class="h-px flex-1 bg-[#CBD5DF]"></div>
             </div>
 
-            <!-- ② 差し引く基準杯 -->
             <div class="rounded-xl border-2 border-[#247B8C] bg-gradient-to-br from-[#F7F9FA] via-[#F7F9FA] to-[#DFEFF2]/55 px-2.5 py-2 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-[#1D6675]">
@@ -449,7 +434,6 @@
             </div>
           </div>
 
-          <!-- モード2：ワンクリックプリセット -->
           <div id="baseModePanel-preset" class="hidden rounded-xl bg-[#EEF2F5] border border-[#DCE3EA] px-2.5 py-2 space-y-1.5">
             <div class="text-[11px] text-[#5A6B7C]">全体ステータス目安を選択（現装備の杯もプリセット値に連動）：</div>
             <div class="grid grid-cols-3 gap-1.5">
@@ -480,7 +464,6 @@
             </div>
           </div>
 
-          <!-- イコール（＝）の視覚コネクタ -->
           <div class="flex items-center justify-center gap-1.5">
             <div class="h-px flex-1 bg-[#CBD5DF]"></div>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF2F5] border border-[#CBD5DF] text-[10px] font-bold text-[#1E2936] leading-tight">
@@ -490,7 +473,6 @@
             <div class="h-px flex-1 bg-[#CBD5DF]"></div>
           </div>
 
-          <!-- 算出された杯なし基準サマリー -->
           <div
             id="derivedBaseSummary"
             class="rounded-xl bg-[#EEF2F5] border border-[#CBD5DF] px-2.5 py-2 text-[11px] font-mono font-semibold text-[#1E2936] transition-all duration-300"
@@ -499,7 +481,6 @@
           </div>
         </div>
 
-        <!-- B：比較候補リスト -->
         <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-4 sm:p-5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-[#1E2936] flex items-center gap-2">
@@ -523,7 +504,6 @@
         </div>
       </section>
 
-      <!-- 右：期待値ランキング -->
       <section class="lg:col-span-7 space-y-5">
         <div class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
@@ -541,9 +521,7 @@
       </section>
     </div>
 
-    <!-- =========================================================
-         タブ2：逆転ライン分析
-         ========================================================= -->
+    <!-- タブ2：逆転ライン分析 -->
     <div id="tabPanel-chart" class="tab-panel hidden space-y-6">
       <section class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 sm:p-6 space-y-3.5 relative">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -562,7 +540,6 @@
               ?
             </button>
 
-            <!-- 逆転ライン仕組みポップアップ -->
             <div
               id="chartHelpPopover"
               role="tooltip"
@@ -579,7 +556,6 @@
           </div>
         </div>
 
-        <!-- 条件ラベル（折り返し耐性あり・精錬バフ明記） -->
         <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
           <span id="chartEnvBadge" class="px-2.5 py-1 rounded-md bg-[#EEF2F5] border border-[#CBD5DF] text-[#1E2936]">
             -
@@ -619,9 +595,7 @@
       </section>
     </div>
 
-    <!-- =========================================================
-         タブ3：計算仕様・参考文献・権利表記
-         ========================================================= -->
+    <!-- タブ3：計算仕様・参考文献・権利表記 -->
     <div id="tabPanel-docs" class="tab-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <section class="rounded-2xl bg-[#F7F9FA] border border-[#CBD5DF] shadow-sm p-5 sm:p-6 space-y-4">
@@ -1658,14 +1632,13 @@
         if (refineBuffBadge) {
           refineBuffBadge.textContent = `${weapon.label}: ダメ/会心ダメ+${weapon.totalCdPct.toFixed(1)}%`;
         }
-}
 
-  const isCompactTooltip = window.matchMedia('(max-width: 640px)').matches;
+        const isCompactTooltip = window.matchMedia('(max-width: 640px)').matches;
 
         // 軸は「素のステータス（パーティーバフなし・武器効果前）」の 210%〜270% で固定
         // システム内部では精錬ランク分の会心ダメ（R1:+30%〜R5:+62%）を加算して実戦CDで算出
         const detailCdList = [210, 220, 230, 240, 250, 260, 270];
-        const labels = detailCdList.map((v) => `会心 ${v}%`);
+        const labels = detailCdList.map((v) => `${v}%`);
         const weaponCdPct = weapon.totalCdPct;
 
         const atkCupAtk =
@@ -1786,7 +1759,7 @@
                 bodyFont: { size: 12, weight: 'bold' },
                 bodyColor: '#F7F9FA',
                 position: 'nearest',
-        　　　　 caretPadding: isCompactTooltip ? 14 : 6,
+                caretPadding: isCompactTooltip ? 14 : 6,
                 yAlign: isCompactTooltip ? 'bottom' : undefined,
                 filter: (item) => item.datasetIndex < 2,
                 callbacks: {
@@ -1803,7 +1776,13 @@
             },
             scales: {
               x: {
-                ticks: { color: '#5A6B7C', font: { size: 11 } },
+                ticks: {
+                  color: '#5A6B7C',
+                  font: { size: 11 },
+                  maxRotation: 0,
+                  minRotation: 0,
+                  autoSkip: true
+                },
                 grid: { color: 'rgba(203, 213, 223, 0.6)' }
               },
               y: {
@@ -2030,6 +2009,18 @@
           syncTabsAndCommonPanel();
         });
 
+        const compactTooltipMq = window.matchMedia('(max-width: 640px)');
+        const onCompactTooltipChange = () => {
+          if (state.activeTab === 'chart') {
+            renderBreakEvenChart();
+          }
+        };
+        if (typeof compactTooltipMq.addEventListener === 'function') {
+          compactTooltipMq.addEventListener('change', onCompactTooltipChange);
+        } else if (typeof compactTooltipMq.addListener === 'function') {
+          compactTooltipMq.addListener(onCompactTooltipChange);
+        }
+
         document.querySelectorAll('.main-tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const nextTab = btn.dataset.tab;
@@ -2085,7 +2076,6 @@
           });
         }
 
-
         const refineSlider = document.getElementById('weaponRefineSlider');
         if (refineSlider) {
           refineSlider.addEventListener('input', (e) => {
@@ -2096,7 +2086,6 @@
             }
           });
         }
-
 
         document.getElementById('buffPruneC6').addEventListener('change', (e) => {
           state.buffs.pruneC6 = e.target.checked;
@@ -2248,5 +2237,4 @@
   </script>
 </body>
 </html>
-```[cite: 5, 6, 7, 8]
 

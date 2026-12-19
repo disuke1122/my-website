@@ -1634,7 +1634,7 @@
         }
 
         const combatCdList = [240, 250, 260, 270, 280, 290, 300];
-        const labels = combatCdList.map((v) => `実戦CD ${v}%`);
+        const labels = combatCdList.map((v) => `会心 ${v}%`);
 
         const atkCupAtk =
           noGobletAtk +
@@ -1685,7 +1685,7 @@
             labels,
             datasets: [
               {
-                label: '炎杯(サブステの攻撃力%+5.0%)',
+                label: '炎杯(サブopの攻撃%+5.0%)',
                 data: curveWithSub,
                 borderColor: '#247B8C',
                 backgroundColor: 'rgba(36, 123, 140, 0.14)',
@@ -1696,7 +1696,7 @@
                 tension: 0.25
               },
               {
-                label: '同条件(サブステの攻撃力%+0%同士)',
+                label: '同条件(サブopの攻撃%+0%同士)',
                 data: curveEqualSub,
                 borderColor: '#C6973E',
                 backgroundColor: 'rgba(198, 151, 62, 0.16)',

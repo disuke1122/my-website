@@ -1658,11 +1658,14 @@
         if (refineBuffBadge) {
           refineBuffBadge.textContent = `${weapon.label}: ダメ/会心ダメ+${weapon.totalCdPct.toFixed(1)}%`;
         }
+}
+
+  const isCompactTooltip = window.matchMedia('(max-width: 640px)').matches;
 
         // 軸は「素のステータス（パーティーバフなし・武器効果前）」の 210%〜270% で固定
         // システム内部では精錬ランク分の会心ダメ（R1:+30%〜R5:+62%）を加算して実戦CDで算出
         const detailCdList = [210, 220, 230, 240, 250, 260, 270];
-        const labels = detailCdList.map((v) => `会心ダメ ${v}%`);
+        const labels = detailCdList.map((v) => `会心 ${v}%`);
         const weaponCdPct = weapon.totalCdPct;
 
         const atkCupAtk =
@@ -1782,6 +1785,9 @@
                 displayColors: false,
                 bodyFont: { size: 12, weight: 'bold' },
                 bodyColor: '#F7F9FA',
+                position: 'nearest',
+        　　　　 caretPadding: isCompactTooltip ? 14 : 6,
+                yAlign: isCompactTooltip ? 'bottom' : undefined,
                 filter: (item) => item.datasetIndex < 2,
                 callbacks: {
                   title: () => '',

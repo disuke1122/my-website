@@ -1662,7 +1662,7 @@
         // 軸は「素のステータス（パーティーバフなし・武器効果前）」の 210%〜270% で固定
         // システム内部では精錬ランク分の会心ダメ（R1:+30%〜R5:+62%）を加算して実戦CDで算出
         const detailCdList = [210, 220, 230, 240, 250, 260, 270];
-        const labels = detailCdList.map((v) => `素CD ${v}%`);
+        const labels = detailCdList.map((v) => `会心ダメ ${v}%`);
         const weaponCdPct = weapon.totalCdPct;
 
         const atkCupAtk =
@@ -1716,7 +1716,7 @@
             labels,
             datasets: [
               {
-                label: '炎杯(サブステの攻撃力%+5.0%)',
+                label: '炎杯(サブopの攻撃力%+5.0%)',
                 data: curveWithSub,
                 borderColor: '#247B8C',
                 backgroundColor: 'rgba(36, 123, 140, 0.14)',
@@ -1727,7 +1727,7 @@
                 tension: 0.25
               },
               {
-                label: '同条件(サブステの攻撃力%+0%同士)',
+                label: '同条件(サブopの攻撃%+0%同士)',
                 data: curveEqualSub,
                 borderColor: '#C6973E',
                 backgroundColor: 'rgba(198, 151, 62, 0.16)',

@@ -1784,12 +1784,7 @@
                 bodyColor: '#F7F9FA',
                 filter: (item) => item.datasetIndex < 2,
                 callbacks: {
-                  title: (items) => {
-                    const idx = items[0]?.dataIndex ?? 0;
-                    const detailCd = detailCdList[idx];
-                    const calcCd = detailCd + weaponCdPct;
-                    return `素CD ${detailCd}%（内部実戦CD ${calcCd.toFixed(0)}%）`;
-                  },
+                  title: () => '',
                   label: (context) => {
                     const val = Number(context.parsed.y || 0);
                     if (val <= 0) {
